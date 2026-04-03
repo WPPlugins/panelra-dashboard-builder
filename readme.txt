@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,9 @@ Custom WordPress dashboard builder, admin UI cleaner, and menu manager — simpl
 **Panelra is a custom dashboard builder and admin UI plugin for WordPress that helps you simplify, customize, and control the entire admin experience.**
 
 🎥 Watch the full Panelra tutorial:
-https://youtu.be/O-Xx98nyBu4?si=FmQd1T25pp8wOVyh
+
+https://www.youtube.com/watch?v=O-Xx98nyBu4
+
 
 Instead of dealing with cluttered dashboards, plugin notices, and confusing menus, you can:
 
@@ -197,6 +199,9 @@ No. Everything is done visually.
 
 
 == Changelog ==
+
+= 1.0.3 =
+* Fixed video tutorial link
 
 = 1.0.2 =
 * Added video tutorial to documentation
