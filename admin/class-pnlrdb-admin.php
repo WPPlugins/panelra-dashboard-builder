@@ -327,6 +327,7 @@ class Pnlrdb_Admin {
 				'notices'     => array( 'label' => __( 'Notices', 'panelra-dashboard-builder' ),      'icon' => '🔔' ),
 				'roles'       => array( 'label' => __( 'Roles', 'panelra-dashboard-builder' ),        'icon' => '👥' ),
 				'maintenance' => array( 'label' => __( 'Maintenance', 'panelra-dashboard-builder' ),  'icon' => '🔧' ),
+				'tutorials'   => array( 'label' => __( 'Tutorials', 'panelra-dashboard-builder' ),    'icon' => '🎥' ),
 				'dashboard'   => array( 'label' => __( 'Dashboard Builder', 'panelra-dashboard-builder' ), 'icon' => '⬡' ),
 				'logs'        => array( 'label' => __( 'Logs', 'panelra-dashboard-builder' ),         'icon' => '📋' ),
 			)
@@ -427,7 +428,7 @@ class Pnlrdb_Admin {
 	private function render_tab( $tab ) {
 		$allowed_tabs = array(
 			'colors', 'menu', 'adminbar', 'notices', 'roles',
-			'maintenance', 'dashboard', 'logs',
+			'maintenance', 'tutorials', 'dashboard', 'logs',
 		);
 
 		if ( in_array( $tab, $allowed_tabs, true ) ) {
