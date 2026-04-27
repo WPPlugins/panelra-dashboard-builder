@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Create a **fully custom dashboard** using a visual builder.
 - Build your own layout with sections and columns  
 - Add content blocks (text, headings, buttons, images, videos, stats)  
 - Show different content based on user roles  
-- Remove all default WordPress widgets  
+- Remove all default WordPress widgets  \n- Hide the default Dashboard title  
 - Hide admin notices for a clean experience  
 
 Turn the default dashboard into a **useful control panel for your business or your clients**.
@@ -199,6 +199,10 @@ No. Everything is done visually.
 
 
 == Changelog ==
+
+= 1.0.5 =
+* Added a new Hide Dashboard Title option in Dashboard Builder.
+* Improved custom dashboard personalization for cleaner admin experiences.
 
 = 1.0.4 =
 * Added a new Tutorials tab inside the plugin admin with the official Panelra video tutorial.

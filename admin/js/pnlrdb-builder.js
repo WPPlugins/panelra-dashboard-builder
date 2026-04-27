@@ -3,7 +3,7 @@
 
 var cfg         = window.pnlrdbBuilder || {};
 var layout = Object.assign(
-	{ enabled:false, hide_wp:true, hide_screen_opts:true, hide_help:true, hide_notices:false, sections:[] },
+	{ enabled:false, hide_wp:true, hide_screen_opts:true, hide_help:true, hide_notices:false, hide_title:false, sections:[] },
 	cfg.layout || {}
 );
 var blockTypes  = cfg.blockTypes || {};
@@ -539,6 +539,7 @@ function bindTopControls() {
 	$('#ap773-opt-hide-screen').on('change', function(){ layout.hide_screen_opts = this.checked; });
 	$('#ap773-opt-hide-help').on('change',   function(){ layout.hide_help = this.checked; });
 	$('#ap773-opt-hide-notices').on('change', function(){ layout.hide_notices = this.checked; });
+	$('#ap773-opt-hide-title').on('change', function(){ layout.hide_title = this.checked; });
 	$('#ap773-role-preview').on('change', function(){
 		applyRolePreview(this.value);
 		try { localStorage.setItem('ap773_role_preview', this.value); } catch(e){}

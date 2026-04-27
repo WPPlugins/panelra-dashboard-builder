@@ -14,6 +14,7 @@
  *   'hide_screen_opts'   => bool,
  *   'hide_help'          => bool,
  *   'hide_notices'       => bool,
+ *   'hide_title'         => bool,
  *   'sections'           => array(
  *     array(
  *       'id'      => string,
@@ -91,6 +92,7 @@ class Pnlrdb_Dashboard_Builder {
 				'hide_screen_opts' => false,
 				'hide_help'        => false,
 				'hide_notices'     => false,
+				'hide_title'       => false,
 				'sections'         => array(),
 			)
 		);
@@ -406,7 +408,11 @@ class Pnlrdb_Dashboard_Builder {
 		}
 
 		echo '<div id="pnlrdb-dashboard-builder-page" class="wrap">';
-		echo '<h1 class="ap773-dashboard-title">' . esc_html__( 'Dashboard', 'panelra-dashboard-builder' ) . '</h1>';
+
+		if ( empty( $layout['hide_title'] ) ) {
+			echo '<h1 class="ap773-dashboard-title">' . esc_html__( 'Dashboard', 'panelra-dashboard-builder' ) . '</h1>';
+		}
+
 		$this->render_dashboard();
 		echo '</div>';
 	}
@@ -847,6 +853,7 @@ class Pnlrdb_Dashboard_Builder {
 			'hide_screen_opts' => ! empty( $raw['hide_screen_opts'] ),
 			'hide_help'        => ! empty( $raw['hide_help'] ),
 			'hide_notices'     => ! empty( $raw['hide_notices'] ),
+			'hide_title'       => ! empty( $raw['hide_title'] ),
 			'sections'         => array(),
 		);
 

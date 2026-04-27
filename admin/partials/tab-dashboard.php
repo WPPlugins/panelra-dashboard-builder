@@ -75,6 +75,10 @@ $pnlrdb_is_enabled = ! empty( $pnlrdb_layout['enabled'] );
 	<input type="checkbox" id="ap773-opt-hide-notices" <?php checked( ! empty( $pnlrdb_layout['hide_notices'] ) ); ?>>
 	<?php esc_html_e( 'Hide all admin notices', 'panelra-dashboard-builder' ); ?>
 	</label>
+	<label class="ap773-checkbox-item">
+		<input type="checkbox" id="ap773-opt-hide-title" <?php checked( ! empty( $pnlrdb_layout['hide_title'] ) ); ?>>
+		<?php esc_html_e( 'Hide Dashboard Title', 'panelra-dashboard-builder' ); ?>
+	</label>
 
 	<!-- Role visibility preview filter -->
 	<div style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b">
