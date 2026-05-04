@@ -15,6 +15,7 @@
  *   'hide_help'          => bool,
  *   'hide_notices'       => bool,
  *   'hide_title'         => bool,
+ *   'defaults_initialized' => bool,
  *   'sections'           => array(
  *     array(
  *       'id'      => string,
@@ -87,13 +88,14 @@ class Pnlrdb_Dashboard_Builder {
 		return wp_parse_args(
 			$raw,
 			array(
-				'enabled'          => false,
-				'hide_wp'          => false,
-				'hide_screen_opts' => false,
-				'hide_help'        => false,
-				'hide_notices'     => false,
-				'hide_title'       => false,
-				'sections'         => array(),
+				'enabled'              => false,
+				'hide_wp'              => false,
+				'hide_screen_opts'     => false,
+				'hide_help'            => false,
+				'hide_notices'         => false,
+				'hide_title'           => false,
+				'defaults_initialized' => ! empty( $raw['enabled'] ),
+				'sections'             => array(),
 			)
 		);
 	}
@@ -264,22 +266,28 @@ class Pnlrdb_Dashboard_Builder {
 			return;
 		}
 
-		$pnlrdb_css = '
-		#dashboard-widgets-wrap,
-		#dashboard-widgets,
-		#postbox-container-1,
-		#postbox-container-2,
-		#postbox-container-3,
-		#postbox-container-4,
-		#normal-sortables,
-		#side-sortables,
-		#column3-sortables,
-		#column4-sortables,
-		#dashboard-widgets .meta-box-sortables,
-		#dashboard-widgets .postbox-container {
-			display: none !important;
+		$pnlrdb_css = '';
+
+		if ( ! empty( $layout['hide_wp'] ) ) {
+			$pnlrdb_css .= '
+			#dashboard-widgets-wrap,
+			#dashboard-widgets,
+			#postbox-container-1,
+			#postbox-container-2,
+			#postbox-container-3,
+			#postbox-container-4,
+			#normal-sortables,
+			#side-sortables,
+			#column3-sortables,
+			#column4-sortables,
+			#dashboard-widgets .meta-box-sortables,
+			#dashboard-widgets .postbox-container {
+				display: none !important;
+			}
+';
 		}
 
+		$pnlrdb_css .= '
 		#pnlrdb-dashboard-builder-page {
 			margin: 20px 20px 0 0;
 		}
@@ -848,13 +856,14 @@ class Pnlrdb_Dashboard_Builder {
 	 */
 	private function sanitize_layout( $raw ) {
 		$layout = array(
-			'enabled'          => ! empty( $raw['enabled'] ),
-			'hide_wp'          => ! empty( $raw['hide_wp'] ),
-			'hide_screen_opts' => ! empty( $raw['hide_screen_opts'] ),
-			'hide_help'        => ! empty( $raw['hide_help'] ),
-			'hide_notices'     => ! empty( $raw['hide_notices'] ),
-			'hide_title'       => ! empty( $raw['hide_title'] ),
-			'sections'         => array(),
+			'enabled'              => ! empty( $raw['enabled'] ),
+			'hide_wp'              => ! empty( $raw['hide_wp'] ),
+			'hide_screen_opts'     => ! empty( $raw['hide_screen_opts'] ),
+			'hide_help'            => ! empty( $raw['hide_help'] ),
+			'hide_notices'         => ! empty( $raw['hide_notices'] ),
+			'hide_title'           => ! empty( $raw['hide_title'] ),
+			'defaults_initialized' => ! empty( $raw['defaults_initialized'] ),
+			'sections'             => array(),
 		);
 
 		$allowed_block_types = array_keys( self::get_block_types() );

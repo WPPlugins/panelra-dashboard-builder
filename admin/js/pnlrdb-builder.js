@@ -3,7 +3,7 @@
 
 var cfg         = window.pnlrdbBuilder || {};
 var layout = Object.assign(
-	{ enabled:false, hide_wp:true, hide_screen_opts:true, hide_help:true, hide_notices:false, hide_title:false, sections:[] },
+	{ enabled:false, hide_wp:false, hide_screen_opts:false, hide_help:false, hide_notices:false, hide_title:false, defaults_initialized:false, sections:[] },
 	cfg.layout || {}
 );
 var blockTypes  = cfg.blockTypes || {};
@@ -526,12 +526,41 @@ function esc(s) {
 	return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function applyFirstEnableDefaults() {
+	layout.hide_wp = true;
+	layout.hide_screen_opts = true;
+	layout.hide_help = true;
+	layout.hide_notices = true;
+	layout.hide_title = true;
+	layout.defaults_initialized = true;
+
+	$('#ap773-opt-hide-wp').prop('checked', true);
+	$('#ap773-opt-hide-screen').prop('checked', true);
+	$('#ap773-opt-hide-help').prop('checked', true);
+	$('#ap773-opt-hide-notices').prop('checked', true);
+	$('#ap773-opt-hide-title').prop('checked', true);
+}
+
+function syncTopControlsToLayout() {
+	layout.enabled = $('#ap773-builder-enabled').is(':checked');
+	layout.hide_wp = $('#ap773-opt-hide-wp').is(':checked');
+	layout.hide_screen_opts = $('#ap773-opt-hide-screen').is(':checked');
+	layout.hide_help = $('#ap773-opt-hide-help').is(':checked');
+	layout.hide_notices = $('#ap773-opt-hide-notices').is(':checked');
+	layout.hide_title = $('#ap773-opt-hide-title').is(':checked');
+}
+
 /* ============================================================
    TOP CONTROLS BINDING
 ============================================================ */
 function bindTopControls() {
 	$('#ap773-builder-enabled').on('change', function(){
 		layout.enabled = this.checked;
+
+		if (this.checked && !layout.defaults_initialized) {
+			applyFirstEnableDefaults();
+		}
+
 		var disable = !this.checked;
 		$('#ap773-builder-opts,#ap773-builder-shell').css({ opacity: disable?'0.45':'1', 'pointer-events': disable?'none':'auto' });
 	});
@@ -568,6 +597,8 @@ function bindSave() {
 }
 
 function saveLayout() {
+	syncTopControlsToLayout();
+
 	var $btn = $('#ap773-save-btn');
 	var $status = $('#ap773-save-status');
 	

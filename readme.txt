@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,10 @@ No. Everything is done visually.
 
 
 == Changelog ==
+
+= 1.0.7 =
+* Improved Dashboard Builder onboarding by enabling all dashboard cleanup options the first time the custom dashboard is activated.
+* Ensures users see an immediate visual change after enabling the custom dashboard.
 
 = 1.0.5 =
 * Added a new Hide Dashboard Title option in Dashboard Builder.
