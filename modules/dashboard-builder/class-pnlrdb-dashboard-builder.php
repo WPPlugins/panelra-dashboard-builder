@@ -339,6 +339,34 @@ class Pnlrdb_Dashboard_Builder {
 			color: #1d2327;
 		}
 
+		.ap773-empty-dashboard {
+			background: #fff;
+			border: 1px solid #dcdcde;
+			border-radius: 12px;
+			box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+			box-sizing: border-box;
+			margin-top: 8px;
+			max-width: 760px;
+			padding: 28px 30px;
+		}
+
+		.ap773-empty-dashboard h2 {
+			font-size: 22px;
+			line-height: 1.3;
+			margin: 0 0 8px;
+		}
+
+		.ap773-empty-dashboard p {
+			color: #50575e;
+			font-size: 14px;
+			margin: 0 0 18px;
+			max-width: 560px;
+		}
+
+		.ap773-empty-dashboard .button {
+			min-height: 36px;
+		}
+
 		#ap773-preview-bar {
 			position: fixed;
 			top: 32px;
@@ -436,7 +464,13 @@ class Pnlrdb_Dashboard_Builder {
 		$roles  = (array) $user->roles;
 
 		if ( empty( $layout['sections'] ) || ! is_array( $layout['sections'] ) ) {
-			echo '<div class="ap773-custom-dashboard"><p>' . esc_html__( 'No dashboard sections found yet. Build your layout in Panelra → Builder.', 'panelra-dashboard-builder' ) . '</p></div>';
+			$builder_url = admin_url( 'admin.php?page=pnlrdb-settings&tab=dashboard' );
+
+			echo '<div class="ap773-custom-dashboard ap773-empty-dashboard">';
+			echo '<h2>' . esc_html__( 'Your custom dashboard is ready to be built.', 'panelra-dashboard-builder' ) . '</h2>';
+			echo '<p>' . esc_html__( 'Create your first section in the Dashboard Builder to start replacing the default WordPress dashboard with your own layout.', 'panelra-dashboard-builder' ) . '</p>';
+			echo '<a class="button button-primary" href="' . esc_url( $builder_url ) . '">' . esc_html__( 'Start Building Dashboard', 'panelra-dashboard-builder' ) . '</a>';
+			echo '</div>';
 			return;
 		}
 
