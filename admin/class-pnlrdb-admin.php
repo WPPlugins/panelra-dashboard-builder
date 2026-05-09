@@ -66,12 +66,13 @@ class Pnlrdb_Admin {
 		return array(
 			'pnlrdb_group_colors' => array(
 				array( 'pnlrdb_menu_width',            'integer', array( $this, 'sanitize_menu_width' ),       220 ),
-				array( 'pnlrdb_dashboard_colors',      'array',   array( $this, 'sanitize_colors' ),           array() ),
-				array( 'pnlrdb_dashboard_font',        'string',  'sanitize_text_field',                       '' ),
-				array( 'pnlrdb_dashboard_font_size',   'integer', array( $this, 'sanitize_font_size' ),        14 ),
+				array( 'pnlrdb_dashboard_colors',      'array',   array( $this, 'sanitize_colors' ),           array( 'sidebar_bg' => '#0d003a' ) ),
+				array( 'pnlrdb_dashboard_font',        'string',  'sanitize_text_field',                       'Roboto, Arial, sans-serif' ),
+				array( 'pnlrdb_dashboard_font_size',   'integer', array( $this, 'sanitize_font_size' ),        15 ),
 				array( 'pnlrdb_dashboard_font_color',  'string',  'sanitize_hex_color',                        '#1e293b' ),
 				array( 'pnlrdb_dark_mode_global',      'string',  array( $this, 'sanitize_dark_mode_global' ), 'off' ),
 				array( 'pnlrdb_button_text_color',     'string',  'sanitize_hex_color',                        '' ),
+				array( 'pnlrdb_active_theme_preset',    'string',  'sanitize_key',                              'default' ),
 			),
 			'pnlrdb_group_dashboard' => array(
 				array( 'pnlrdb_hidden_dashboard_widgets', 'array', array( $this, 'sanitize_dashboard_widgets' ), array() ),

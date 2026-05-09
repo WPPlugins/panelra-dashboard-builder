@@ -71,8 +71,10 @@ class Pnlrdb_Dark_Mode {
 		body.pnlrdb-dark .wrap { color: #e2e8f0 !important; }
 		body.pnlrdb-dark h1,body.pnlrdb-dark h2,body.pnlrdb-dark h3,
 		body.pnlrdb-dark h4,.wrap h1,.wrap h2 { color: #f1f5f9 !important; }
-		body.pnlrdb-dark a,body.pnlrdb-dark #wpcontent a { color: #818cf8 !important; }
-		body.pnlrdb-dark a:hover { color: #a5b4fc !important; }
+		body.pnlrdb-dark #wpcontent a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):not(.media-button):not(.thickbox),
+		body.pnlrdb-dark .row-actions a { color: #818cf8 !important; }
+		body.pnlrdb-dark #wpcontent a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):not(.media-button):not(.thickbox):hover,
+		body.pnlrdb-dark .row-actions a:hover { color: #a5b4fc !important; }
 
 		/* Admin bar */
 		body.pnlrdb-dark #wpadminbar { background: #1e2130 !important; border-bottom: 1px solid #2d3148 !important; }

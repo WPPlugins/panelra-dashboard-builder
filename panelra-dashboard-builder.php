@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Panelra – Custom Admin Dashboard Builder
  * Description:       Customize your WordPress admin dashboard: colors, fonts, menu layout, admin bar, notices, maintenance mode and more.
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 6.0
  * Tested up to:      6.9
  * Requires PHP:      7.4
@@ -25,7 +25,7 @@ if ( defined( 'PNLRDB_VERSION' ) ) {
 	return;
 }
 
-define( 'PNLRDB_VERSION',    '1.0.8' );
+define( 'PNLRDB_VERSION',    '1.0.9' );
 define( 'PNLRDB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PNLRDB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'PNLRDB_BASENAME',   plugin_basename( __FILE__ ) );
@@ -39,14 +39,12 @@ define( 'PNLRDB_SLUG',       'panelra-dashboard-builder' );
 function pnlrdb_activate() {
 	$defaults = array(
 		'pnlrdb_menu_width'           => 220,
-		'pnlrdb_dashboard_colors'     => array(
-			'primary'    => '#2271b1',
-			'sidebar_bg' => '#1d2327',
-		),
+		'pnlrdb_dashboard_colors'     => array( 'sidebar_bg' => '#0d003a' ),
+		'pnlrdb_active_theme_preset'  => 'default',
 		'pnlrdb_menu_names'           => array(),
 		'pnlrdb_hide_notices'         => 0,
-		'pnlrdb_dashboard_font'       => '',
-		'pnlrdb_dashboard_font_size'  => 14,
+		'pnlrdb_dashboard_font'       => 'Roboto, Arial, sans-serif',
+		'pnlrdb_dashboard_font_size'  => 15,
 		'pnlrdb_dashboard_font_color' => '#1e293b',
 	);
 
@@ -65,6 +63,7 @@ function pnlrdb_activate() {
 		'dashboard_font_size' => 'pnlrdb_dashboard_font_size',
 		'dashboard_font_color' => 'pnlrdb_dashboard_font_color',
 		'button_text_color' => 'pnlrdb_button_text_color',
+		'active_theme_preset' => 'pnlrdb_active_theme_preset',
 		'dark_mode_global' => 'pnlrdb_dark_mode_global',
 		'hidden_dashboard_widgets' => 'pnlrdb_hidden_dashboard_widgets',
 		'role_menu_visibility' => 'pnlrdb_role_menu_visibility',

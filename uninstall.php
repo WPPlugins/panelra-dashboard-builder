@@ -19,6 +19,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 $pnlrdb_free_options = array(
 	'pnlrdb_menu_width',
 	'pnlrdb_dashboard_colors',
+	'pnlrdb_active_theme_preset',
 	'pnlrdb_dashboard_font',
 	'pnlrdb_dashboard_font_size',
 	'pnlrdb_dashboard_font_color',

@@ -95,6 +95,42 @@ class Pnlrdb_Dashboard_Colors {
 	}
 
 	/**
+	 * Adjust a foreground color until it has enough contrast on a background.
+	 *
+	 * @param string $foreground Foreground color.
+	 * @param string $background Background color.
+	 * @param float  $minimum    Minimum contrast ratio.
+	 * @return string
+	 */
+	public static function ensure_contrast( $foreground, $background = '#ffffff', $minimum = 4.5 ) {
+		$foreground = self::normalize_hex( $foreground, '#2271b1' );
+		$background = self::normalize_hex( $background, '#ffffff' );
+
+		if ( self::contrast_ratio( $foreground, $background ) >= $minimum ) {
+			return $foreground;
+		}
+
+		$dark_candidate  = $foreground;
+		$light_candidate = $foreground;
+
+		for ( $i = 1; $i <= 12; $i++ ) {
+			$dark_candidate = self::mix_colors( $foreground, '#000000', $i * 0.06 );
+			if ( self::contrast_ratio( $dark_candidate, $background ) >= $minimum ) {
+				return $dark_candidate;
+			}
+		}
+
+		for ( $i = 1; $i <= 12; $i++ ) {
+			$light_candidate = self::mix_colors( $foreground, '#ffffff', $i * 0.06 );
+			if ( self::contrast_ratio( $light_candidate, $background ) >= $minimum ) {
+				return $light_candidate;
+			}
+		}
+
+		return self::best_text_color( $background );
+	}
+
+	/**
 	 * Mix two colors.
 	 *
 	 * @param string $color_a Base color.
@@ -165,15 +201,29 @@ class Pnlrdb_Dashboard_Colors {
 	}
 
 	/**
+	 * Whether Panelra should leave WordPress content colors fully native.
+	 *
+	 * Panelra never recolors #wpcontent links or buttons. This helper is kept for
+	 * backward-compatible internal checks and only treats an empty color option as
+	 * fully native.
+	 *
+	 * @return bool
+	 */
+	public static function use_native_wp_content_colors() {
+		$colors = get_option( 'pnlrdb_dashboard_colors', array() );
+		return empty( $colors );
+	}
+
+	/**
 	 * Build all design tokens.
 	 *
 	 * @return array<string,int|string>
 	 */
 	public static function get_design_tokens() {
 		$defaults   = self::get_wp_scheme_defaults();
-		$colors     = get_option( 'pnlrdb_dashboard_colors', array() );
-		$font       = get_option( 'pnlrdb_dashboard_font', '' );
-		$font_size  = max( 10, min( 22, absint( get_option( 'pnlrdb_dashboard_font_size', 14 ) ) ) );
+		$colors     = get_option( 'pnlrdb_dashboard_colors', array( 'sidebar_bg' => '#0d003a' ) );
+		$font       = get_option( 'pnlrdb_dashboard_font', 'Roboto, Arial, sans-serif' );
+		$font_size  = max( 10, min( 22, absint( get_option( 'pnlrdb_dashboard_font_size', 15 ) ) ) );
 		$font_color = self::normalize_hex( get_option( 'pnlrdb_dashboard_font_color', $defaults['content_text'] ), $defaults['content_text'] );
 		$width      = max( 160, min( 500, absint( get_option( 'pnlrdb_menu_width', 220 ) ) ) );
 
@@ -190,6 +240,8 @@ class Pnlrdb_Dashboard_Colors {
 		$active_bg          = self::mix_colors( $sidebar_bg, $primary, 0.22 );
 		$active_border      = self::mix_colors( $sidebar_bg, $primary, 0.44 );
 		$primary_hover      = self::mix_colors( $primary, '#000000', 0.12 );
+		$link_color         = self::ensure_contrast( $primary, '#ffffff', 4.5 );
+		$link_hover         = self::ensure_contrast( $primary_hover, '#ffffff', 4.5 );
 		$primary_focus_ring = self::mix_colors( $primary, '#ffffff', 0.72 );
 
 		return array(
@@ -199,6 +251,8 @@ class Pnlrdb_Dashboard_Colors {
 			'width'              => $width,
 			'primary'            => $primary,
 			'primary_hover'      => $primary_hover,
+			'link_color'         => $link_color,
+			'link_hover'         => $link_hover,
 			'primary_focus_ring' => $primary_focus_ring,
 			'sidebar_bg'         => $sidebar_bg,
 			'button_text'        => $button_text,
@@ -225,6 +279,8 @@ class Pnlrdb_Dashboard_Colors {
 :root {
 	--ap773-primary: <?php echo esc_attr( $t['primary'] ); ?>;
 	--ap773-primary-hover: <?php echo esc_attr( $t['primary_hover'] ); ?>;
+	--ap773-link: <?php echo esc_attr( $t['link_color'] ); ?>;
+	--ap773-link-hover: <?php echo esc_attr( $t['link_hover'] ); ?>;
 	--ap773-primary-focus-ring: <?php echo esc_attr( $t['primary_focus_ring'] ); ?>;
 	--ap773-sidebar: <?php echo esc_attr( $t['sidebar_bg'] ); ?>;
 	--ap773-width: <?php echo esc_attr( $t['width'] ); ?>px;
@@ -384,7 +440,8 @@ class Pnlrdb_Dashboard_Colors {
 }
 
 /* ---- General admin typography ---- */
-<?php if ( ! empty( $t['font'] ) ) : ?>
+<?php $pnlrdb_native_wp_content_colors = self::use_native_wp_content_colors(); ?>
+<?php if ( ! $pnlrdb_native_wp_content_colors && ! empty( $t['font'] ) ) : ?>
 body.wp-admin:not(:has(.ap773-page)),
 body.wp-admin:not(:has(.ap773-page)) #wpadminbar,
 body.wp-admin:not(:has(.ap773-page)) #adminmenu,
@@ -397,6 +454,13 @@ body.wp-admin:not(:has(.ap773-page)) button {
 	font-family: <?php echo esc_attr( $t['font'] ); ?>, sans-serif !important;
 }
 <?php endif; ?>
+/*
+ * Keep WordPress content colors native.
+ * Panelra may adjust layout typography, but it must not recolor links,
+ * primary buttons, Gutenberg components, form focus states or nav tabs inside
+ * #wpcontent. WordPress admin color schemes already handle those states and
+ * preserve proper contrast across core and third-party admin screens.
+ */
 body.wp-admin #wpcontent,
 body.wp-admin #wpcontent input,
 body.wp-admin #wpcontent select,
@@ -408,68 +472,6 @@ body.wp-admin #wpcontent li,
 #adminmenu a.menu-top,
 #adminmenu .wp-submenu a {
 	font-size: var(--ap773-fs) !important;
-}
-body.wp-admin #wpcontent,
-body.wp-admin #wpcontent .wrap,
-body.wp-admin #wpcontent p,
-body.wp-admin #wpcontent li,
-body.wp-admin #wpcontent td,
-body.wp-admin #wpcontent th,
-body.wp-admin #wpcontent label {
-	color: var(--ap773-fc);
-}
-body.wp-admin #wpcontent a,
-body.wp-admin #wpcontent .button-link,
-body.wp-admin #wpcontent .row-title {
-	color: var(--ap773-primary);
-}
-body.wp-admin #wpcontent a:hover,
-body.wp-admin #wpcontent .button-link:hover,
-body.wp-admin #wpcontent .row-title:hover {
-	color: var(--ap773-primary-hover);
-}
-body.wp-admin #wpcontent .button-primary,
-body.wp-admin #wpcontent .button-primary:hover,
-body.wp-admin #wpcontent .button-primary:focus,
-body.wp-admin #wpcontent .button-primary:active,
-body.wp-admin #wpcontent .button-primary:visited,
-body.wp-admin #wpcontent .components-button.is-primary,
-body.wp-admin #wpcontent .components-button.is-primary:hover,
-body.wp-admin #wpcontent .components-button.is-primary:focus {
-	background: var(--ap773-primary) !important;
-	border-color: var(--ap773-primary-hover) !important;
-	color: var(--ap773-btn-text) !important;
-	text-shadow: none !important;
-	box-shadow: none !important;
-}
-body.wp-admin #wpcontent .button-primary:hover,
-body.wp-admin #wpcontent .button-primary:focus,
-body.wp-admin #wpcontent .components-button.is-primary:hover,
-body.wp-admin #wpcontent .components-button.is-primary:focus {
-	background: var(--ap773-primary-hover) !important;
-	border-color: var(--ap773-primary-hover) !important;
-}
-body.wp-admin #wpcontent .button-primary:focus,
-body.wp-admin #wpcontent .components-button.is-primary:focus,
-body.wp-admin #wpcontent input[type="text"]:focus,
-body.wp-admin #wpcontent input[type="email"]:focus,
-body.wp-admin #wpcontent input[type="number"]:focus,
-body.wp-admin #wpcontent input[type="search"]:focus,
-body.wp-admin #wpcontent input[type="url"]:focus,
-body.wp-admin #wpcontent input[type="password"]:focus,
-body.wp-admin #wpcontent textarea:focus,
-body.wp-admin #wpcontent select:focus {
-	border-color: var(--ap773-primary) !important;
-	box-shadow: 0 0 0 1px var(--ap773-primary) !important;
-}
-body.wp-admin #wpcontent input[type="checkbox"]:checked::before,
-body.wp-admin #wpcontent input[type="radio"]:checked::before {
-	color: var(--ap773-primary) !important;
-}
-body.wp-admin #wpcontent .nav-tab-active,
-body.wp-admin #wpcontent .nav-tab-active:hover,
-body.wp-admin #wpcontent .nav-tab-active:focus {
-	border-bottom-color: var(--ap773-primary) !important;
 }
 
 /* ---- Panelra panel buttons only ---- */

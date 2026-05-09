@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,13 @@ No. Everything is done visually.
 
 
 == Changelog ==
+
+= 1.0.9 =
+* Improved default Panelra appearance on first activation.
+* Added modern default typography and sidebar styling.
+* Fixed color contrast issues affecting links and button text.
+* Improved compatibility with native WordPress admin colors.
+* Refined color handling to prevent conflicts with admin UI elements.
 
 = 1.0.8 =
 * Improved the empty custom dashboard state with a clearer onboarding message and a direct button to the Dashboard Builder.

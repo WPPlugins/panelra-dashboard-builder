@@ -47,8 +47,8 @@ class Pnlrdb_Theme_Presets {
 
 			'default' => array(
 				'name'        => 'Default WordPress',
-				'description' => 'Restore all original WordPress default values.',
-				'colors'      => array( 'primary' => '#2271b1', 'sidebar_bg' => '#1d2327' ),
+				'description' => 'Use native WordPress colors without Panelra color overrides.',
+				'colors'      => array(),
 				'font'        => '',
 				'font_size'   => 14,
 				'font_color'  => '#2c3338',
@@ -57,9 +57,9 @@ class Pnlrdb_Theme_Presets {
 				'is_reset'    => true,
 				'preview'     => array( '#1d2327', '#2271b1', '#f0f0f1' ),
 				'features'    => array(
-					'Sidebar: WordPress gray #1d2327',
-					'Accent: WordPress blue #2271b1',
-					'Button text: white #ffffff',
+					'Colors: native WordPress admin scheme',
+					'Links: native WordPress styling',
+					'Buttons: native WordPress styling',
 					'Font: system default',
 					'Menu width: 160px',
 				),
@@ -166,11 +166,18 @@ class Pnlrdb_Theme_Presets {
 
 		$p = $presets[ $preset_key ];
 
-		update_option( 'pnlrdb_dashboard_colors',     $p['colors'] );
+		if ( ! empty( $p['is_reset'] ) ) {
+			update_option( 'pnlrdb_dashboard_colors', array() );
+			delete_option( 'pnlrdb_button_text_color' );
+		} else {
+			update_option( 'pnlrdb_dashboard_colors', $p['colors'] );
+			update_option( 'pnlrdb_button_text_color', $p['btn_color'] );
+		}
+
+		update_option( 'pnlrdb_active_theme_preset',  $preset_key );
 		update_option( 'pnlrdb_dashboard_font',       $p['font'] );
 		update_option( 'pnlrdb_dashboard_font_size',  $p['font_size'] );
 		update_option( 'pnlrdb_dashboard_font_color', $p['font_color'] );
-		update_option( 'pnlrdb_button_text_color',    $p['btn_color'] );
 		update_option( 'pnlrdb_menu_width',           $p['menu_width'] );
 
 		if ( isset( $p['dark_mode'] ) ) {

@@ -7,9 +7,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-$pnlrdb_colors    = get_option( 'pnlrdb_dashboard_colors', array() );
-$pnlrdb_font      = get_option( 'pnlrdb_dashboard_font', '' );
-$pnlrdb_font_size = get_option( 'pnlrdb_dashboard_font_size', 14 );
+$pnlrdb_colors    = get_option( 'pnlrdb_dashboard_colors', array( 'sidebar_bg' => '#0d003a' ) );
+$pnlrdb_font      = get_option( 'pnlrdb_dashboard_font', 'Roboto, Arial, sans-serif' );
+$pnlrdb_font_size = get_option( 'pnlrdb_dashboard_font_size', 15 );
 $pnlrdb_width     = get_option( 'pnlrdb_menu_width', 220 );
 $pnlrdb_dm_global = get_option( 'pnlrdb_dark_mode_global', 'off' );
 
