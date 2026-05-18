@@ -242,6 +242,8 @@ class Pnlrdb_Admin {
 				'nonce'         => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? wp_create_nonce( Pnlrdb_Dashboard_Builder::NONCE_ACTION ) : '',
 				'layout'        => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_layout() : array(),
 				'blockTypes'    => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_block_types() : array(),
+				'templates'     => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_dashboard_templates() : array(),
+				'actionChoices' => $this->get_builder_action_choices(),
 				'roles'         => array_map( static function( $role ) { return $role['name']; }, get_editable_roles() ),
 				'allRolesLabel' => __( 'All roles', 'panelra-dashboard-builder' ),
 				'i18n'          => array(
@@ -269,6 +271,14 @@ class Pnlrdb_Admin {
 					'defaultHeading'  => __( 'Welcome to your dashboard', 'panelra-dashboard-builder' ),
 					'defaultText'     => __( 'Add your text here.', 'panelra-dashboard-builder' ),
 					'defaultButton'   => __( 'Click here', 'panelra-dashboard-builder' ),
+					'confirmTemplateReplace' => __( 'This will replace your current dashboard layout. Continue?', 'panelra-dashboard-builder' ),
+					'templateInstalled' => __( 'Template installed. You can now customize it with the Dashboard Builder.', 'panelra-dashboard-builder' ),
+					'choosePreset'   => __( 'Choose preset/page…', 'panelra-dashboard-builder' ),
+					'actionEditorHelp' => __( 'Preconfigured buttons are ready to use. Edit the label, icon and URL, choose a site page/content, or enter a manual link.', 'panelra-dashboard-builder' ),
+					'addAction'      => __( 'Add action', 'panelra-dashboard-builder' ),
+					'newAction'      => __( 'New action', 'panelra-dashboard-builder' ),
+					'actions'        => __( 'Actions', 'panelra-dashboard-builder' ),
+					'links'          => __( 'Links', 'panelra-dashboard-builder' ),
 				),
 			)
 		);
@@ -295,6 +305,73 @@ class Pnlrdb_Admin {
 				),
 			)
 		);
+	}
+
+
+	/**
+	 * Return predefined actions and site content choices for the Dashboard Builder action editor.
+	 *
+	 * Kept inside the admin class so the builder page can localize ready-to-use
+	 * buttons without changing any saved layouts. These values are only used by
+	 * the editor UI; existing dashboards remain untouched until the user saves.
+	 *
+	 * @return array
+	 */
+	private function get_builder_action_choices() {
+		$choices = array(
+			array(
+				'label' => __( 'WordPress actions', 'panelra-dashboard-builder' ),
+				'items' => array(
+					array( 'icon' => '✏️', 'label' => __( 'Add New Post', 'panelra-dashboard-builder' ), 'url' => admin_url( 'post-new.php' ) ),
+					array( 'icon' => '📄', 'label' => __( 'Add New Page', 'panelra-dashboard-builder' ), 'url' => admin_url( 'post-new.php?post_type=page' ) ),
+					array( 'icon' => '🖼️', 'label' => __( 'Upload Media', 'panelra-dashboard-builder' ), 'url' => admin_url( 'media-new.php' ) ),
+					array( 'icon' => '🌐', 'label' => __( 'View Website', 'panelra-dashboard-builder' ), 'url' => home_url( '/' ) ),
+					array( 'icon' => '📝', 'label' => __( 'Manage Posts', 'panelra-dashboard-builder' ), 'url' => admin_url( 'edit.php' ) ),
+					array( 'icon' => '📑', 'label' => __( 'Edit Pages', 'panelra-dashboard-builder' ), 'url' => admin_url( 'edit.php?post_type=page' ) ),
+					array( 'icon' => '🔌', 'label' => __( 'Manage Plugins', 'panelra-dashboard-builder' ), 'url' => admin_url( 'plugins.php' ) ),
+					array( 'icon' => '🎨', 'label' => __( 'Customize Theme', 'panelra-dashboard-builder' ), 'url' => admin_url( 'customize.php' ) ),
+					array( 'icon' => '👥', 'label' => __( 'Manage Users', 'panelra-dashboard-builder' ), 'url' => admin_url( 'users.php' ) ),
+					array( 'icon' => '⚙️', 'label' => __( 'General Settings', 'panelra-dashboard-builder' ), 'url' => admin_url( 'options-general.php' ) ),
+				),
+			),
+		);
+
+		$content_items = array();
+
+		if ( function_exists( 'get_posts' ) ) {
+			$posts = get_posts(
+				array(
+					'post_type'      => array( 'page', 'post' ),
+					'post_status'    => 'publish',
+					'posts_per_page' => 40,
+					'orderby'        => 'date',
+					'order'          => 'DESC',
+					'no_found_rows'  => true,
+				)
+			);
+
+			foreach ( $posts as $post ) {
+				$content_items[] = array(
+					'icon'  => 'page' === $post->post_type ? '📄' : '📝',
+					'label' => get_the_title( $post ),
+					'url'   => get_permalink( $post ),
+				);
+			}
+		}
+
+		if ( ! empty( $content_items ) ) {
+			$choices[] = array(
+				'label' => __( 'Site pages and posts', 'panelra-dashboard-builder' ),
+				'items' => $content_items,
+			);
+		}
+
+		/**
+		 * Filters the action choices displayed in the Dashboard Builder editor.
+		 *
+		 * @param array $choices Grouped action choices.
+		 */
+		return apply_filters( 'pnlrdb_builder_action_choices', $choices );
 	}
 
 	/* ------------------------------------------------------------------

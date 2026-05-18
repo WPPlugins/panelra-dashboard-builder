@@ -240,3 +240,23 @@ body.pnlrdb-dark .ap773-db-stat-l { color: #64748b; }
 .ap773-db-file-name:hover { text-decoration: underline; }
 .ap773-db-file-meta { font-size: 11px; color: #94a3b8; }
 .ap773-db-block--file { padding: 0; background: transparent; border: none; }
+
+
+/* Panelra template grid forced 4 columns desktop */
+@media (min-width: 1200px){
+.panelra-template-grid,
+.panelra-dashboard-templates-grid,
+.panelra-templates-grid{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:16px !important;
+}
+
+.panelra-template-card,
+.panelra-dashboard-template-card,
+.panelra-template-item{
+    min-width:0 !important;
+    width:100% !important;
+    max-width:none !important;
+}
+}

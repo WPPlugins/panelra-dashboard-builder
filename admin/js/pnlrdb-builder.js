@@ -7,7 +7,9 @@ var layout = Object.assign(
 	cfg.layout || {}
 );
 var blockTypes  = cfg.blockTypes || {};
+var templates   = cfg.templates || {};
 var allRoles    = cfg.roles || {};
+var actionChoices = cfg.actionChoices || [];
 var i18n        = cfg.i18n || {};
 var selectedId  = null;
 var selectedType = null; // 'block' | 'section'
@@ -25,6 +27,7 @@ function init() {
 	bindSidebarDrag();
 	bindAddSection();
 	bindSave();
+	bindTemplates();
 	bindInspectorClose();
 	$(document).on('click', function(e) {
 		if (!$(e.target).closest('.ap773-cs-block,.ap773-cs-section,.ap773-bl-inspector').length) {
@@ -54,7 +57,7 @@ function renderSection(sec) {
 	var $sec = $('<div class="ap773-cs-section" data-sec-id="'+esc(sec.id)+'">' +
 		'<div class="ap773-cs-sec-header">' +
 			'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>' +
-			'<span class="ap773-cs-sec-title">' + esc(i18n.section || 'Section') + ' &mdash; ' + cols + ' ' + (cols===1? esc(i18n.column || 'column') : esc(i18n.columnsPlural || 'columns')) + '</span>' +
+			'<span class="ap773-cs-sec-title">' + esc(sec.title || (i18n.section || 'Section')) + ' &mdash; ' + cols + ' ' + (cols===1? esc(i18n.column || 'column') : esc(i18n.columnsPlural || 'columns')) + '</span>' +
 			'<span class="ap773-cs-sec-roles" data-sec-id="'+esc(sec.id)+'">'+rolesHtml+'</span>' +
 			'<div class="ap773-cs-sec-actions">' +
 				iconBtn('up','<polyline points="18 15 12 9 6 15"/>', (i18n.moveUp || 'Move up')) +
@@ -127,11 +130,21 @@ function blockPreview(b) {
 			}
 			return '<div style="color:#94a3b8;text-align:'+a+';font-size:11px">&#x1F5BC; No image selected</div>';
 		case 'video':
-			return '<div style="text-align:'+a+'"><div class="prev-video" style="display:inline-block;max-width:100%"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 9l5-3v12l-5-3V9z"/></svg>&nbsp;'+esc(d.url||'No URL set')+'</div></div>';
+			var vTitle = d.title || 'Video tutorial';
+			var vSub = d.subtitle || 'Add a short description for this video.';
+			return '<div style="text-align:'+a+'"><div class="prev-video" style="display:inline-flex;flex-direction:column;gap:3px;max-width:100%"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 9l5-3v12l-5-3V9z"/></svg>&nbsp;'+esc(vTitle)+'</span><small style="color:#64748b;font-weight:600">'+esc(vSub)+'</small></div></div>';
 		case 'divider':
 			return '<div class="prev-divider"></div>';
 		case 'stats':
 			return '<div class="prev-stats" style="justify-content:'+(a==='center'?'center':a==='right'?'flex-end':'flex-start')+'">'+['Posts','Pages','Comments'].map(function(l){ return '<span class="prev-stat-chip">'+l+'</span>'; }).join('')+'</div>';
+		case 'hero':
+			return '<div class="prev-hero prev-hero--'+esc(d.theme||'blue')+'"><strong>'+esc(d.title||'Hero title')+'</strong><span>'+esc((d.content||'').replace(/<[^>]+>/g,'').substring(0,70))+'</span></div>';
+		case 'link_list':
+			return '<div class="prev-list"><strong>'+esc(d.title||'Link list')+'</strong><span>'+esc((d.items||'').split('\n').length)+' links</span></div>';
+		case 'checklist':
+			return '<div class="prev-list"><strong>'+esc(d.title||'Checklist')+'</strong><span>'+esc((d.items||'').split('\n').length)+' items</span></div>';
+		case 'quick_actions':
+			return '<div class="prev-list"><strong>'+esc(d.title||'Quick actions')+'</strong><span>'+esc((d.items||'').split('\n').length)+' actions</span></div>';
 		default:
 			return '<em style="color:#94a3b8;font-size:11px">'+esc(b.type)+'</em>';
 	}
@@ -198,6 +211,9 @@ function buildBlockInspector(b) {
 			break;
 		case 'video':
 			html += ifield('YouTube / Vimeo URL','url','url', esc(d.url||''));
+			html += ifield('Video title','title','text', esc(d.title||''));
+			html += ifield('Video subtitle','subtitle','text', esc(d.subtitle||''));
+			html += ifield('Duration label','duration','text', esc(d.duration||''));
 			html += ifield('Alignment','align','select', d.align||'left', '', [['left','Left'],['center','Center'],['right','Right']]);
 			break;
 		case 'stats':
@@ -207,9 +223,42 @@ function buildBlockInspector(b) {
 			});
 			html += ifield('Alignment','align','select', d.align||'left', '', [['left','Left'],['center','Center'],['right','Right']]);
 			break;
+		case 'hero':
+			html += ifield('Eyebrow','eyebrow','text', esc(d.eyebrow||''));
+			html += ifield('Title','title','text', esc(d.title||''));
+			html += ifield('Text','content','textarea', esc(d.content||''));
+			html += ifield('Theme','theme','select', d.theme||'blue', '', [['purple','Purple'],['blue','Blue'],['green','Green'],['softgreen','Soft green']]);
+			html += ifield('Icon','icon','select', d.icon||'spark', '', [['spark','Spark'],['play','Play'],['chart','Chart'],['user','User'],['support','Support'],['shield','Shield']]);
+			html += '<div class="ap773-insp-sep"></div>';
+			html += '<div class="ap773-insp-sub">Optional CTA / support details</div>';
+			html += ifield('Button label','button_label','text', esc(d.button_label||''));
+			html += ifield('Button URL','button_url','url', esc(d.button_url||''));
+			html += ifield('Support email','support_email','text', esc(d.support_email||''));
+			html += ifield('Support phone','support_phone','text', esc(d.support_phone||''));
+			break;
+		case 'link_list':
+			html += ifield('Title','title','text', esc(d.title||''));
+			html += buildActionEditor(b, 'links');
+			break;
+		case 'checklist':
+			html += ifield('Title','title','text', esc(d.title||''));
+			html += '<div class="ap773-insp-help">One item per line. You can also use icon|label.</div>';
+			html += ifield('Items','items','textarea', esc(d.items||''));
+			html += ifield('Style','style','select', d.style||'check', '', [['check','Checklist'],['status','Status']]);
+			break;
+		case 'quick_actions':
+			html += ifield('Title','title','text', esc(d.title||''));
+			html += buildActionEditor(b, 'actions');
+			break;
 		case 'divider':
 			html += '<p style="font-size:12px;color:#94a3b8">'+esc(i18n.dividerDesc || 'A horizontal divider line.')+'</p>';
 			break;
+	}
+
+	var parentSec = findSectionByBlock(b.id);
+	if (parentSec && parentSec.layout === 'grid12') {
+		html += '<div class="ap773-insp-sep"></div>';
+		html += ifield('Grid width','span','select', String(b.span || 12), '', [['3','1/4 width'],['4','1/3 width'],['5','5/12 width'],['6','1/2 width'],['7','7/12 width'],['8','2/3 width'],['9','3/4 width'],['12','Full width']]);
 	}
 
 	return html;
@@ -217,6 +266,15 @@ function buildBlockInspector(b) {
 
 function buildSectionInspector(sec) {
 	var html = '';
+	html += '<div class="ap773-insp-sub">Layout</div>';
+	html += '<div class="ap773-if"><label>Grid mode</label><select onchange="ap773SetSectionLayout(\''+sec.id+'\',this.value)"><option value="columns"'+((sec.layout||'columns')==='columns'?' selected':'')+'>Classic columns</option><option value="grid12"'+(sec.layout==='grid12'?' selected':'')+'>Flexible 12-column grid</option></select></div>';
+	html += '<div class="ap773-if"><label>Spacing</label><select onchange="ap773SetSectionGap(\''+sec.id+'\',this.value)"><option value="compact"'+(sec.gap==='compact'?' selected':'')+'>Compact</option><option value="normal"'+((sec.gap||'normal')==='normal'?' selected':'')+'>Normal</option><option value="large"'+(sec.gap==='large'?' selected':'')+'>Large</option></select></div>';
+	html += '<div class="ap773-insp-sep"></div>';
+	html += '<div class="ap773-insp-sub">Section header</div>';
+	html += '<div class="ap773-if"><label>Title</label><input type="text" value="'+esc(sec.title||'')+'" onchange="ap773SetSectionField(\''+sec.id+'\',\'title\',this.value)"></div>';
+	html += '<div class="ap773-if"><label>CTA label</label><input type="text" value="'+esc(sec.cta_label||'')+'" onchange="ap773SetSectionField(\''+sec.id+'\',\'cta_label\',this.value)"></div>';
+	html += '<div class="ap773-if"><label>CTA URL</label><input type="url" value="'+esc(sec.cta_url||'')+'" onchange="ap773SetSectionField(\''+sec.id+'\',\'cta_url\',this.value)"></div>';
+	html += '<div class="ap773-insp-sep"></div>';
 	html += '<div class="ap773-insp-sub">'+i18n.columns+'</div>';
 	html += '<div class="ap773-cols-btns">';
 	[1,2,3].forEach(function(n){
@@ -262,15 +320,150 @@ function icheckbox(label, key, checked) {
 	return '<label class="ap773-role-check" style="margin:2px 0"><input type="checkbox" '+(checked?'checked':'')+' onchange="ap773UpdateBlock(\''+selectedId+'\',\''+key+'\',this.checked)"> '+esc(label)+'</label>';
 }
 
+
+function normalizeActionItems(data) {
+	data = data || {};
+	var raw = [];
+	if (Array.isArray(data.items_data)) {
+		raw = data.items_data;
+	} else if (typeof data.items === 'string' && data.items.length) {
+		raw = data.items.split(/\r\n|\r|\n/).map(function(line){
+			var parts = String(line || '').split('|');
+			if (!String(line || '').trim()) return null;
+			if (parts.length === 1) return {icon:'✓', label:parts[0].trim(), url:'', source:'manual'};
+			return {icon:(parts[0] || '•').trim(), label:(parts[1] || '').trim(), url:(parts[2] || '').trim(), source:'manual'};
+		}).filter(Boolean);
+	}
+	return raw.map(function(item){
+		item = item || {};
+		return {
+			icon: item.icon || '•',
+			label: item.label || '',
+			url: item.url || '',
+			source: item.source || 'manual',
+			choice: item.choice || ''
+		};
+	});
+}
+
+function syncActionItems(block) {
+	if (!block || !block.data) return;
+	var items = normalizeActionItems(block.data);
+	block.data.items_data = items;
+	block.data.items = items.map(function(item){
+		return (item.icon || '•') + '|' + (item.label || '') + '|' + (item.url || '');
+	}).join('\n');
+}
+
+function actionChoiceOptions(selectedUrl) {
+	var html = '<option value="">'+esc(i18n.choosePreset || 'Choose preset/page…')+'</option>';
+	(actionChoices || []).forEach(function(group){
+		html += '<optgroup label="'+esc(group.label || '')+'">';
+		(group.items || []).forEach(function(item){
+			var selected = (selectedUrl && item.url === selectedUrl) ? ' selected' : '';
+			html += '<option value="'+esc(item.url || '')+'" data-label="'+esc(item.label || '')+'" data-icon="'+esc(item.icon || '')+'"'+selected+'>'+esc(item.label || '')+'</option>';
+		});
+		html += '</optgroup>';
+	});
+	return html;
+}
+
+function buildActionEditor(block, context) {
+	var items = normalizeActionItems(block.data || {});
+	if (!items.length) {
+		items = [{icon:'🔗',label:'New action',url:'#',source:'manual'}];
+	}
+	block.data.items_data = items;
+	syncActionItems(block);
+	var title = context === 'actions' ? (i18n.actions || 'Actions') : (i18n.links || 'Links');
+	var html = '<div class="ap773-actions-editor">';
+	html += '<div class="ap773-insp-help">'+esc(i18n.actionEditorHelp || 'Preconfigured buttons are ready to use. You can edit the label, icon and URL, choose a site page/content, or enter a manual link.')+'</div>';
+	html += '<div class="ap773-actions-editor-head"><strong>'+esc(title)+'</strong><button type="button" class="ap773-mini-btn" onclick="ap773AddActionItem(\''+block.id+'\')">+'+esc(i18n.addAction || 'Add action')+'</button></div>';
+	items.forEach(function(item, index){
+		html += '<div class="ap773-action-row" data-action-index="'+index+'">';
+		html += '<div class="ap773-action-row-top"><span class="ap773-action-grip">☰</span><strong>'+esc(item.label || ('Action '+(index+1)))+'</strong><button type="button" class="ap773-action-remove" onclick="ap773RemoveActionItem(\''+block.id+'\','+index+')">×</button></div>';
+		html += '<label>Preset / site content<select onchange="ap773ApplyActionChoice(\''+block.id+'\','+index+',this)">'+actionChoiceOptions(item.url)+'</select></label>';
+		html += '<div class="ap773-action-row-grid">';
+		html += '<label>Icon<input type="text" value="'+esc(item.icon || '')+'" onchange="ap773UpdateActionItem(\''+block.id+'\','+index+',\'icon\',this.value)"></label>';
+		html += '<label>Label<input type="text" value="'+esc(item.label || '')+'" onchange="ap773UpdateActionItem(\''+block.id+'\','+index+',\'label\',this.value)"></label>';
+		html += '</div>';
+		html += '<label>Manual URL<input type="url" value="'+esc(item.url || '')+'" placeholder="https://… or /wp-admin/…" onchange="ap773UpdateActionItem(\''+block.id+'\','+index+',\'url\',this.value)"></label>';
+		html += '</div>';
+	});
+	html += '</div>';
+	return html;
+}
+
 /* ============================================================
    LAYOUT MUTATIONS
 ============================================================ */
 window.ap773UpdateBlock = function(blockId, key, val) {
 	var b = findBlock(blockId);
 	if (!b) return;
+	if (key === 'span') {
+		b.span = parseInt(val || 12, 10);
+		renderAll();
+		selectBlock(blockId);
+		return;
+	}
 	b.data = b.data || {};
 	b.data[key] = val;
 	refreshBlockEl(b);
+};
+
+window.ap773AddActionItem = function(blockId) {
+	var b = findBlock(blockId);
+	if (!b) return;
+	b.data = b.data || {};
+	var items = normalizeActionItems(b.data);
+	items.push({icon:'🔗', label:(i18n.newAction || 'New action'), url:'#', source:'manual'});
+	b.data.items_data = items;
+	syncActionItems(b);
+	refreshBlockEl(b);
+	selectBlock(blockId);
+};
+
+window.ap773RemoveActionItem = function(blockId, index) {
+	var b = findBlock(blockId);
+	if (!b) return;
+	b.data = b.data || {};
+	var items = normalizeActionItems(b.data);
+	items.splice(index, 1);
+	b.data.items_data = items;
+	syncActionItems(b);
+	refreshBlockEl(b);
+	selectBlock(blockId);
+};
+
+window.ap773UpdateActionItem = function(blockId, index, key, value) {
+	var b = findBlock(blockId);
+	if (!b) return;
+	b.data = b.data || {};
+	var items = normalizeActionItems(b.data);
+	items[index] = items[index] || {icon:'🔗', label:'', url:'#', source:'manual'};
+	items[index][key] = value;
+	if (key === 'url') items[index].source = 'manual';
+	b.data.items_data = items;
+	syncActionItems(b);
+	refreshBlockEl(b);
+};
+
+window.ap773ApplyActionChoice = function(blockId, index, selectEl) {
+	var b = findBlock(blockId);
+	if (!b) return;
+	var opt = selectEl.options[selectEl.selectedIndex];
+	if (!opt || !opt.value) return;
+	b.data = b.data || {};
+	var items = normalizeActionItems(b.data);
+	items[index] = items[index] || {icon:'🔗', label:'', url:'#', source:'preset'};
+	items[index].url = opt.value;
+	items[index].label = opt.getAttribute('data-label') || items[index].label || '';
+	items[index].icon = opt.getAttribute('data-icon') || items[index].icon || '🔗';
+	items[index].source = 'preset';
+	b.data.items_data = items;
+	syncActionItems(b);
+	refreshBlockEl(b);
+	selectBlock(blockId);
 };
 
 window.ap773SetCols = function(secId, cols) {
@@ -279,6 +472,34 @@ window.ap773SetCols = function(secId, cols) {
 	sec.cols = parseInt(cols, 10);
 	// Reassign blocks to first column if their column index no longer exists.
 	(sec.blocks||[]).forEach(function(b){ if ((b.col||0) >= cols) b.col = 0; });
+	renderAll();
+	selectSection(secId);
+};
+
+window.ap773SetSectionLayout = function(secId, mode) {
+	var sec = findSection(secId);
+	if (!sec) return;
+	sec.layout = (mode === 'grid12') ? 'grid12' : 'columns';
+	if (sec.layout === 'grid12') {
+		(sec.blocks||[]).forEach(function(b){ b.span = parseInt(b.span || 12, 10); });
+	}
+	renderAll();
+	selectSection(secId);
+};
+
+window.ap773SetSectionGap = function(secId, gap) {
+	var sec = findSection(secId);
+	if (!sec) return;
+	sec.gap = ['compact','normal','large'].indexOf(gap) !== -1 ? gap : 'normal';
+	renderAll();
+	selectSection(secId);
+};
+
+window.ap773SetSectionField = function(secId, key, value) {
+	var sec = findSection(secId);
+	if (!sec) return;
+	if (['title','cta_label','cta_url'].indexOf(key) === -1) return;
+	sec[key] = value;
 	renderAll();
 	selectSection(secId);
 };
@@ -331,7 +552,7 @@ window.ap773PickMedia = function(blockId) {
 window.ap773PickMedia = window.ap773PickMedia || function(){};
 
 function addSection() {
-	var sec = { id: uid(), cols: 1, roles: ['all'], blocks: [] };
+	var sec = { id: uid(), cols: 1, layout: 'columns', gap: 'normal', roles: ['all'], blocks: [] };
 	layout.sections = layout.sections || [];
 	layout.sections.push(sec);
 	renderAll();
@@ -385,6 +606,71 @@ function moveBlockInCol(blockId, dir) {
 	renderAll();
 }
 
+
+/* ============================================================
+   DASHBOARD TEMPLATES
+============================================================ */
+function bindTemplates() {
+	$(document).on('click', '.ap773-use-template', function(){
+		var templateId = $(this).data('template-id');
+		installTemplate(templateId);
+	});
+}
+
+function installTemplate(templateId) {
+	var tpl = templates ? templates[templateId] : null;
+	if (!tpl || !tpl.sections) return;
+
+	if (layout.sections && layout.sections.length) {
+		if (!confirm(i18n.confirmTemplateReplace || 'This will replace your current dashboard layout. Continue?')) {
+			return;
+		}
+	}
+
+	layout.enabled = true;
+	layout.hide_wp = true;
+	layout.hide_screen_opts = true;
+	layout.hide_help = true;
+	layout.hide_notices = true;
+	layout.hide_title = true;
+	layout.defaults_initialized = true;
+	layout.sections = cloneTemplateSections(tpl.sections);
+
+	$('#ap773-builder-enabled').prop('checked', true);
+	$('#ap773-opt-hide-wp').prop('checked', true);
+	$('#ap773-opt-hide-screen').prop('checked', true);
+	$('#ap773-opt-hide-help').prop('checked', true);
+	$('#ap773-opt-hide-notices').prop('checked', true);
+	$('#ap773-opt-hide-title').prop('checked', true);
+	$('#ap773-builder-opts,#ap773-builder-shell').css({ opacity:'1', 'pointer-events':'auto' });
+
+	renderAll();
+	deselect();
+	saveLayout(i18n.templateInstalled || 'Template installed. You can now customize it with the Dashboard Builder.');
+}
+
+function cloneTemplateSections(sections) {
+	return (sections || []).map(function(sec){
+		return {
+			id: sec.id || uid(),
+			cols: parseInt(sec.cols || 1, 10),
+			layout: sec.layout || 'columns',
+			gap: sec.gap || 'normal',
+			roles: (sec.roles || ['all']).slice(),
+			blocks: (sec.blocks || []).map(function(block){
+				return {
+					id: block.id || uid(),
+					type: block.type,
+					col: parseInt(block.col || 0, 10),
+					span: parseInt(block.span || 12, 10),
+					roles: (block.roles || ['all']).slice(),
+					data: JSON.parse(JSON.stringify(block.data || {}))
+				};
+			})
+		};
+	});
+}
+
 /* ============================================================
    DEFAULTS
 ============================================================ */
@@ -395,8 +681,12 @@ function defaultData(type) {
 		button:  { label: (i18n.defaultButton || 'Click here'), url:'#', style:'primary', new_tab:false, align:'left' },
 		image:   { url:'', alt:'', caption:'', align:'left' },
 		divider: {},
-		video:   { url:'', align:'left' },
+		video:   { url:'', title:'', subtitle:'', duration:'', align:'left' },
 		stats:   { show_posts:true, show_pages:true, show_comments:true, show_users:false, show_media:false, align:'left' },
+		hero:    { eyebrow:'Welcome', title:'Hero title', content:'Add a short dashboard message here.', theme:'blue', icon:'spark' },
+		link_list: { title:'Useful Links', items_data:[{icon:'🌐',label:'Visit website',url:'/',source:'manual'},{icon:'✏️',label:'Edit pages',url:'/wp-admin/edit.php?post_type=page',source:'manual'}] },
+		checklist: { title:'Checklist', items:'First item\nSecond item\nThird item', style:'check' },
+		quick_actions: { title:'Quick Actions', items_data:[{icon:'✏️',label:'Add new post',url:'/wp-admin/post-new.php',source:'manual'},{icon:'🖼️',label:'Upload media',url:'/wp-admin/media-new.php',source:'manual'}] },
 		file:    { label:'', url:'', filename:'', size:'' },
 		form:    { shortcode:'' },
 		html:    { code:'<p>Your HTML here</p>' },
@@ -505,6 +795,14 @@ function findBlock(blockId) {
 	return found;
 }
 
+function findSectionByBlock(blockId) {
+	var found = null;
+	(layout.sections||[]).forEach(function(sec){
+		(sec.blocks||[]).forEach(function(b){ if (b.id === blockId) found = sec; });
+	});
+	return found;
+}
+
 /* ============================================================
    UI HELPERS
 ============================================================ */
@@ -596,7 +894,7 @@ function bindSave() {
 	$('#ap773-save-btn').on('click', saveLayout);
 }
 
-function saveLayout() {
+function saveLayout(successMessage) {
 	syncTopControlsToLayout();
 
 	var $btn = $('#ap773-save-btn');
@@ -625,7 +923,7 @@ function saveLayout() {
 		$btn.prop('disabled', false);
 
 		if (resp && resp.success) {
-			var msg = (resp.data && resp.data.message) ? resp.data.message : i18n.saved;
+			var msg = successMessage || ((resp.data && resp.data.message) ? resp.data.message : i18n.saved);
 			$status.text(msg).removeClass('error').addClass('success');
 			setTimeout(function(){ $status.text('').removeClass('success'); }, 3000);
 		} else {

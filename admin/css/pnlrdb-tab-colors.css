@@ -34,3 +34,23 @@
 .ap773-preset-card { display:flex;flex-direction:column;gap:10px;padding:14px;background:#fff;border:1.5px solid #e8edf3;border-radius:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s;font-family:inherit;text-align:left;width:100%; }
 .ap773-preset-card:hover { border-color:#6366f1;box-shadow:0 4px 18px rgba(99,102,241,.12);transform:translateY(-2px); }
 .ap773-preset-card.is-reset:hover { border-color:#dc2626; }
+
+
+/* Panelra template grid forced 4 columns desktop */
+@media (min-width: 1200px){
+.panelra-template-grid,
+.panelra-dashboard-templates-grid,
+.panelra-templates-grid{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:16px !important;
+}
+
+.panelra-template-card,
+.panelra-dashboard-template-card,
+.panelra-template-item{
+    min-width:0 !important;
+    width:100% !important;
+    max-width:none !important;
+}
+}

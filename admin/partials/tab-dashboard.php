@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $pnlrdb_layout     = Pnlrdb_Dashboard_Builder::get_layout();
 $pnlrdb_block_types = Pnlrdb_Dashboard_Builder::get_block_types();
+$pnlrdb_templates    = Pnlrdb_Dashboard_Builder::get_dashboard_templates();
 $pnlrdb_all_roles  = get_editable_roles();
 $pnlrdb_is_enabled = ! empty( $pnlrdb_layout['enabled'] );
 
@@ -92,6 +93,39 @@ $pnlrdb_is_enabled = ! empty( $pnlrdb_layout['enabled'] );
 				<option value="<?php echo esc_attr( $pnlrdb_slug ); ?>"><?php echo esc_html( $pnlrdb_info['name'] ); ?></option>
 			<?php endforeach; ?>
 		</select>
+	</div>
+</div>
+
+
+<!-- Dashboard templates -->
+<div class="ap773-template-panel" id="ap773-template-panel">
+	<div class="ap773-template-head">
+		<div>
+			<h3><?php esc_html_e( 'Dashboard Templates', 'panelra-dashboard-builder' ); ?></h3>
+			<p><?php esc_html_e( 'Install a ready-made dashboard with one click, then customize every section and block in the builder.', 'panelra-dashboard-builder' ); ?></p>
+		</div>
+		<span class="ap773-template-badge"><?php esc_html_e( 'New in 1.1.0', 'panelra-dashboard-builder' ); ?></span>
+	</div>
+	<div class="ap773-template-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;width:100%;">
+		<?php foreach ( $pnlrdb_templates as $pnlrdb_template ) : ?>
+			<div class="ap773-template-card ap773-template-card--<?php echo esc_attr( $pnlrdb_template['accent'] ?? 'blue' ); ?>">
+				<div class="ap773-template-preview">
+					<span class="ap773-template-icon"><?php echo esc_html( $pnlrdb_template['icon'] ?? '⬡' ); ?></span>
+					<div class="ap773-template-lines">
+						<span></span><span></span><span></span>
+					</div>
+				</div>
+				<div class="ap773-template-body">
+					<span class="ap773-template-eyebrow"><?php echo esc_html( $pnlrdb_template['eyebrow'] ?? '' ); ?></span>
+					<h4><?php echo esc_html( $pnlrdb_template['name'] ?? '' ); ?></h4>
+					<p><?php echo esc_html( $pnlrdb_template['description'] ?? '' ); ?></p>
+					<div class="ap773-template-best"><strong><?php esc_html_e( 'Best for:', 'panelra-dashboard-builder' ); ?></strong> <?php echo esc_html( $pnlrdb_template['best_for'] ?? '' ); ?></div>
+					<button type="button" class="ap773-btn ap773-btn--primary ap773-use-template" data-template-id="<?php echo esc_attr( $pnlrdb_template['id'] ?? '' ); ?>">
+						<?php esc_html_e( 'Use this template', 'panelra-dashboard-builder' ); ?>
+					</button>
+				</div>
+			</div>
+		<?php endforeach; ?>
 	</div>
 </div>
 
