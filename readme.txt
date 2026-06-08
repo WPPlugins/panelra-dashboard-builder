@@ -2,9 +2,9 @@
 Contributors: davelabs
 Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wordpress admin
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+
+= 2.0.1 =
+* Fixed an issue where "[object Object]" could appear next to the Save Layout button during dashboard save operations.
+* Improved Dashboard Builder save feedback UI consistency.
+* Tested up to WordPress 7.0.
 
 = 2.0.0 =
 * Added a completely redesigned Dashboard Templates system.

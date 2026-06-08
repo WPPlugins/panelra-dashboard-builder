@@ -1,3 +1,28 @@
+
+function panelraSafeMessage(value, fallback){
+    if (typeof value === 'string') {
+        return value;
+    }
+    if (value && typeof value === 'object') {
+        if (typeof value.message === 'string') {
+            return value.message;
+        }
+        if (typeof value.data === 'string') {
+            return value.data;
+        }
+        if (value.data && typeof value.data.message === 'string') {
+            return value.data.message;
+        }
+        if (value.responseJSON && typeof value.responseJSON.message === 'string') {
+            return value.responseJSON.message;
+        }
+        if (value.responseJSON && value.responseJSON.data && typeof value.responseJSON.data.message === 'string') {
+            return value.responseJSON.data.message;
+        }
+    }
+    return fallback || '';
+}
+
 (function($) {
 'use strict';
 
@@ -891,10 +916,16 @@ function bindInspectorClose() {
    SAVE
 ============================================================ */
 function bindSave() {
-	$('#ap773-save-btn').on('click', saveLayout);
+	$('#ap773-save-btn').on('click', function(e) {
+		e.preventDefault();
+		saveLayout();
+	});
 }
 
 function saveLayout(successMessage) {
+	if (typeof successMessage !== 'string') {
+		successMessage = '';
+	}
 	syncTopControlsToLayout();
 
 	var $btn = $('#ap773-save-btn');
