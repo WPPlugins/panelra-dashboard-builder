@@ -38,7 +38,12 @@ $pnlrdb_embed_html   = wp_oembed_get( $pnlrdb_tutorial_url, array( 'width' => 96
 					<p style="margin:0;color:#475569;font-size:13px;line-height:1.6;"><?php esc_html_e( 'This tutorial walks through installation, the main tabs, and the custom dashboard workflow so new users can get productive quickly.', 'panelra-dashboard-builder' ); ?></p>
 				</div>
 				<div style="display:flex;flex-wrap:wrap;gap:10px;">
-					<a class="button button-primary" href="<?php echo esc_url( $pnlrdb_tutorial_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch on YouTube', 'panelra-dashboard-builder' ); ?></a>
+					<a class="pnlrdb-youtube-button" href="<?php echo esc_url( $pnlrdb_tutorial_url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e( 'Watch the official Panelra tutorial on YouTube', 'panelra-dashboard-builder' ); ?>">
+						<svg class="pnlrdb-youtube-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M23.5 6.2c-.3-1.2-1.2-2.1-2.4-2.4C19 3.2 12 3.2 12 3.2s-7 0-9.1.6C1.7 4.1.8 5 .5 6.2 0 8.4 0 12 0 12s0 3.6.5 5.8c.3 1.2 1.2 2.1 2.4 2.4 2.1.6 9.1.6 9.1.6s7 0 9.1-.6c1.2-.3 2.1-1.2 2.4-2.4.5-2.2.5-5.8.5-5.8s0-3.6-.5-5.8zM9.6 15.8V8.2l6.3 3.8-6.3 3.8z" />
+						</svg>
+						<span><?php esc_html_e( 'Watch on YouTube', 'panelra-dashboard-builder' ); ?></span>
+					</a>
 					<a class="button" href="https://wordpress.org/plugins/panelra-dashboard-builder/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Plugin page', 'panelra-dashboard-builder' ); ?></a>
 				</div>
 			</div>

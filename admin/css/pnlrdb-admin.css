@@ -65,6 +65,55 @@
 	background: #fecaca !important;
 }
 
+
+/* Protected YouTube CTA — keep native YouTube branding regardless of Panelra/theme settings */
+.ap773-page .pnlrdb-youtube-button,
+.ap773-page .pnlrdb-youtube-button:link,
+.ap773-page .pnlrdb-youtube-button:visited {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 8px !important;
+	min-height: 38px !important;
+	padding: 8px 16px !important;
+	border: 1px solid #ff0000 !important;
+	border-radius: 8px !important;
+	background: #ff0000 !important;
+	background-image: none !important;
+	box-shadow: 0 8px 18px rgba(255,0,0,.18) !important;
+	color: #ffffff !important;
+	font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	letter-spacing: 0 !important;
+	text-decoration: none !important;
+	text-shadow: none !important;
+	cursor: pointer !important;
+	appearance: none !important;
+}
+.ap773-page .pnlrdb-youtube-button:hover,
+.ap773-page .pnlrdb-youtube-button:focus,
+.ap773-page .pnlrdb-youtube-button:active {
+	border-color: #cc0000 !important;
+	background: #cc0000 !important;
+	background-image: none !important;
+	box-shadow: 0 10px 22px rgba(255,0,0,.24) !important;
+	color: #ffffff !important;
+	text-decoration: none !important;
+	transform: translateY(-1px) !important;
+}
+.ap773-page .pnlrdb-youtube-button span {
+	color: #ffffff !important;
+}
+.ap773-page .pnlrdb-youtube-button__icon {
+	display: block !important;
+	width: 18px !important;
+	height: 18px !important;
+	flex: 0 0 18px !important;
+	fill: #ffffff !important;
+}
+
 /* Cards — always keep a white background */
 .ap773-page .ap773-card {
 	background: #ffffff !important;
