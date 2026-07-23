@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,9 @@ No. Everything is visual.
 
 == Changelog ==
 
+
+= 2.0.3 =
+* Fixed: Admin bar hiding by user role now also works correctly inside the WordPress admin area.
 
 = 2.0.2 =
 * Fixed the Tutorials tab YouTube button so it always keeps the official red YouTube style with white text and icon.

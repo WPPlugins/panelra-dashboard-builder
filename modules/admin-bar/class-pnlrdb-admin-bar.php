@@ -23,6 +23,7 @@ class Pnlrdb_Admin_Bar {
 	 */
 	public function __construct() {
 		add_action( 'init', array( $this, 'hide_by_role' ) );
+		add_action( 'admin_head', array( $this, 'hide_in_admin' ) );
 
 		// Expose a hook for Pro to remove individual admin bar nodes.
 		add_action(
@@ -46,16 +47,44 @@ class Pnlrdb_Admin_Bar {
 	 * @return void
 	 */
 	public function hide_by_role() {
-		$roles = get_option( 'pnlrdb_hide_admin_bar_roles', array() );
-		if ( empty( $roles ) ) {
+		if ( $this->should_hide_for_current_user() ) {
+			show_admin_bar( false );
+		}
+	}
+
+	/**
+	 * Hide the admin bar inside wp-admin for users with a selected role.
+	 *
+	 * WordPress does not honour show_admin_bar( false ) for the admin area,
+	 * so the toolbar and its reserved top spacing must be hidden there explicitly.
+	 *
+	 * @return void
+	 */
+	public function hide_in_admin() {
+		if ( ! $this->should_hide_for_current_user() ) {
 			return;
 		}
-		$user = wp_get_current_user();
-		foreach ( $user->roles as $role ) {
-			if ( in_array( $role, (array) $roles, true ) ) {
-				show_admin_bar( false );
-				break;
-			}
+		?>
+		<style id="pnlrdb-hide-admin-bar">
+			#wpadminbar { display: none !important; }
+			html.wp-toolbar { padding-top: 0 !important; }
+		</style>
+		<?php
+	}
+
+	/**
+	 * Determine whether the admin bar should be hidden for the current user.
+	 *
+	 * @return bool
+	 */
+	private function should_hide_for_current_user() {
+		$roles = (array) get_option( 'pnlrdb_hide_admin_bar_roles', array() );
+		if ( empty( $roles ) ) {
+			return false;
 		}
+
+		$user = wp_get_current_user();
+
+		return ! empty( array_intersect( (array) $user->roles, $roles ) );
 	}
 }
