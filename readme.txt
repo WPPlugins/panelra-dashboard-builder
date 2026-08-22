@@ -2,9 +2,9 @@
 Contributors: davelabs
 Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wordpress admin
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.0.4 =
+* Updated WordPress compatibility: tested up to WordPress 7.1.
+* No functional changes.
 
 
 = 2.0.3 =
