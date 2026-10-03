@@ -43,6 +43,7 @@ class Pnlrdb_Loader {
 			'role-manager/class-pnlrdb-role-manager.php',
 			'dark-mode/class-pnlrdb-dark-mode.php',
 			'theme-presets/class-pnlrdb-theme-presets.php',
+			'site-kit/class-pnlrdb-site-kit.php',
 			'dashboard-manager/class-pnlrdb-dashboard-manager.php',
 			'dashboard-builder/class-pnlrdb-dashboard-builder.php',
 		);
@@ -74,6 +75,7 @@ class Pnlrdb_Loader {
 		if ( class_exists( 'Pnlrdb_Role_Manager' ) )       { new Pnlrdb_Role_Manager(); }
 		if ( class_exists( 'Pnlrdb_Dark_Mode' ) )          { new Pnlrdb_Dark_Mode(); }
 		if ( class_exists( 'Pnlrdb_Theme_Presets' ) )      { new Pnlrdb_Theme_Presets(); }
+		if ( class_exists( 'Pnlrdb_Site_Kit' ) )            { new Pnlrdb_Site_Kit(); }
 		if ( class_exists( 'Pnlrdb_Dashboard_Manager' ) )  { new Pnlrdb_Dashboard_Manager(); }
 		if ( class_exists( 'Pnlrdb_Dashboard_Builder' ) )  { new Pnlrdb_Dashboard_Builder(); }
 

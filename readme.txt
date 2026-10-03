@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,11 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.0.5 =
+* Added a native Google Site Kit dashboard block for All Visitors and Search Traffic statistics over the last 28 days.
+* Uses Site Kit data access and permissions without modifying Google Site Kit.
+
 
 = 2.0.4 =
 * Updated WordPress compatibility: tested up to WordPress 7.1.

@@ -160,6 +160,8 @@ function blockPreview(b) {
 			return '<div style="text-align:'+a+'"><div class="prev-video" style="display:inline-flex;flex-direction:column;gap:3px;max-width:100%"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 9l5-3v12l-5-3V9z"/></svg>&nbsp;'+esc(vTitle)+'</span><small style="color:#64748b;font-weight:600">'+esc(vSub)+'</small></div></div>';
 		case 'divider':
 			return '<div class="prev-divider"></div>';
+		case 'site_kit':
+			return '<div class="prev-list"><strong>Google Site Kit</strong><span>All Visitors · Search Traffic · 28 days</span></div>';
 		case 'stats':
 			return '<div class="prev-stats" style="justify-content:'+(a==='center'?'center':a==='right'?'flex-end':'flex-start')+'">'+['Posts','Pages','Comments'].map(function(l){ return '<span class="prev-stat-chip">'+l+'</span>'; }).join('')+'</div>';
 		case 'hero':
@@ -240,6 +242,13 @@ function buildBlockInspector(b) {
 			html += ifield('Video subtitle','subtitle','text', esc(d.subtitle||''));
 			html += ifield('Duration label','duration','text', esc(d.duration||''));
 			html += ifield('Alignment','align','select', d.align||'left', '', [['left','Left'],['center','Center'],['right','Right']]);
+			break;
+		case 'site_kit':
+			html += '<div class="ap773-insp-sub">Google Site Kit · Last 28 days</div>';
+			html += icheckbox('All Visitors','show_visitors', d.show_visitors!==false);
+			html += icheckbox('Search Traffic','show_search', d.show_search!==false);
+			html += icheckbox('Compare with previous 28 days','show_change', d.show_change!==false);
+			html += '<div class="ap773-insp-help">Data is shown only when Google Site Kit is active, configured and accessible to the current user.</div>';
 			break;
 		case 'stats':
 			html += '<div class="ap773-insp-sub">'+esc(i18n.showCounters || 'Show counters')+'</div>';
@@ -708,6 +717,7 @@ function defaultData(type) {
 		divider: {},
 		video:   { url:'', title:'', subtitle:'', duration:'', align:'left' },
 		stats:   { show_posts:true, show_pages:true, show_comments:true, show_users:false, show_media:false, align:'left' },
+		site_kit:{ show_visitors:true, show_search:true, show_change:true, period:28 },
 		hero:    { eyebrow:'Welcome', title:'Hero title', content:'Add a short dashboard message here.', theme:'blue', icon:'spark' },
 		link_list: { title:'Useful Links', items_data:[{icon:'🌐',label:'Visit website',url:'/',source:'manual'},{icon:'✏️',label:'Edit pages',url:'/wp-admin/edit.php?post_type=page',source:'manual'}] },
 		checklist: { title:'Checklist', items:'First item\nSecond item\nThird item', style:'check' },
