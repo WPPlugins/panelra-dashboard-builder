@@ -161,7 +161,7 @@ function blockPreview(b) {
 		case 'divider':
 			return '<div class="prev-divider"></div>';
 		case 'site_kit':
-			return '<div class="prev-list"><strong>Google Site Kit</strong><span>All Visitors · Search Traffic · 28 days</span></div>';
+			return '<div class="prev-list"><strong>Google Site Kit</strong><span>Search Console · Analytics · 28 days</span></div>';
 		case 'stats':
 			return '<div class="prev-stats" style="justify-content:'+(a==='center'?'center':a==='right'?'flex-end':'flex-start')+'">'+['Posts','Pages','Comments'].map(function(l){ return '<span class="prev-stat-chip">'+l+'</span>'; }).join('')+'</div>';
 		case 'hero':
@@ -245,8 +245,8 @@ function buildBlockInspector(b) {
 			break;
 		case 'site_kit':
 			html += '<div class="ap773-insp-sub">Google Site Kit · Last 28 days</div>';
-			html += icheckbox('All Visitors','show_visitors', d.show_visitors!==false);
-			html += icheckbox('Search Traffic','show_search', d.show_search!==false);
+			html += icheckbox('Visitor analytics (Analytics)','show_visitors', d.show_visitors!==false);
+			html += icheckbox('Google Search performance (Search Console)','show_search', d.show_search!==false);
 			html += icheckbox('Compare with previous 28 days','show_change', d.show_change!==false);
 			html += '<div class="ap773-insp-help">Data is shown only when Google Site Kit is active, configured and accessible to the current user.</div>';
 			break;

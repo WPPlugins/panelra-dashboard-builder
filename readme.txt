@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.0.6 =
+* Separated Search Console performance and Analytics visitor data in the Site Kit dashboard block.
+* Added Search Console CTR, average position, and daily clicks trend.
+* Added Analytics sessions and a tracking limitations note.
+* Preserved the 2.0.5 Search Console data request and totals processing.
 
 = 2.0.5 =
 * Added a native Google Site Kit dashboard block for All Visitors and Search Traffic statistics over the last 28 days.
