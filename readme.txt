@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.6
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,14 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.1.0 =
+* Added JSON template export for the Dashboard Builder or complete Panelra configuration.
+* Added Smart Template Import with preview, selective replacement, and one-step restore backup.
+* Adapted safe internal links to the destination site and flagged external, media, and site-specific references for configuration.
+* Improved imported action/link handling to prevent unconfigured buttons from navigating to invalid destinations.
+* Excluded credentials, Google Site Kit authentication, logs, and per-user preferences from template exports.
+
 
 = 2.0.6 =
 * Separated Search Console performance and Analytics visitor data in the Site Kit dashboard block.

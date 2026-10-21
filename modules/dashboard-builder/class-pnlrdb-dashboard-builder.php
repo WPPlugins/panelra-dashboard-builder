@@ -2334,13 +2334,17 @@ class Pnlrdb_Dashboard_Builder {
 					esc_attr( $align_btn )
 				);
 
-				printf(
-					'<a href="%1$s" class="ap773-db-btn ap773-db-btn--%2$s"%3$s>%4$s</a>',
-					esc_url( $url ),
-					esc_attr( $style ),
-					$new_tab ? ' target="_blank" rel="noopener noreferrer"' : '',
-					esc_html( $label )
-				);
+				if ( '' === trim( (string) $url ) || '#' === trim( (string) $url ) ) {
+					echo '<span class="ap773-db-btn ap773-db-btn--' . esc_attr( $style ) . '" aria-disabled="true" style="cursor:default;opacity:.6">' . esc_html( $label ) . '</span>';
+				} else {
+					printf(
+						'<a href="%1$s" class="ap773-db-btn ap773-db-btn--%2$s"%3$s>%4$s</a>',
+						esc_url( $url ),
+						esc_attr( $style ),
+						$new_tab ? ' target="_blank" rel="noopener noreferrer"' : '',
+						esc_html( $label )
+					);
+				}
 
 				echo '</div>';
 				break;
@@ -2372,6 +2376,8 @@ class Pnlrdb_Dashboard_Builder {
 					}
 
 					echo '</div>';
+				} elseif ( current_user_can( 'manage_options' ) ) {
+					echo '<div class="ap773-db-image" style="border:1px dashed #a9b5c5;border-radius:8px;padding:16px;text-align:center;color:#64748b">' . esc_html__( 'Image to configure — select media in the Dashboard Builder.', 'panelra-dashboard-builder' ) . '</div>';
 				}
 				break;
 
@@ -2461,6 +2467,8 @@ class Pnlrdb_Dashboard_Builder {
 							);
 						}
 					}
+				} elseif ( current_user_can( 'manage_options' ) ) {
+					echo '<div class="ap773-db-video" style="border:1px dashed #a9b5c5;border-radius:8px;padding:16px;text-align:center;color:#64748b">' . esc_html__( 'Video to configure — add a new media URL in the Dashboard Builder.', 'panelra-dashboard-builder' ) . '</div>';
 				}
 				break;
 
@@ -2544,6 +2552,8 @@ class Pnlrdb_Dashboard_Builder {
 
 		if ( '' !== $button_label && '' !== $button_url ) {
 			echo '<p class="ap773-db-hero-actions"><a class="ap773-db-hero-button" href="' . esc_url( $button_url ) . '">' . esc_html( $button_label ) . '</a></p>';
+		} elseif ( '' !== $button_label && current_user_can( 'manage_options' ) ) {
+			echo '<p class="ap773-db-hero-actions"><span class="ap773-db-hero-button" aria-disabled="true" style="opacity:.6;cursor:default">' . esc_html( $button_label ) . '</span> <small>' . esc_html__( 'Configure link', 'panelra-dashboard-builder' ) . '</small></p>';
 		}
 
 		if ( '' !== $support_email || '' !== $support_phone ) {
@@ -2581,11 +2591,13 @@ class Pnlrdb_Dashboard_Builder {
 		}
 		echo '<div class="ap773-db-link-list">';
 		foreach ( $items as $item ) {
-			$url = ! empty( $item['url'] ) ? $item['url'] : '#';
-			echo '<a class="ap773-db-link-item" href="' . esc_url( $url ) . '">';
+			$url = isset( $item['url'] ) ? trim( (string) $item['url'] ) : '';
+			$ready = '' !== $url && '#' !== $url;
+			echo $ready ? '<a class="ap773-db-link-item" href="' . esc_url( $url ) . '">' : '<span class="ap773-db-link-item" aria-disabled="true" style="cursor:default;opacity:.6">';
 			echo '<span class="ap773-db-item-icon">' . esc_html( $item['icon'] ) . '</span>';
 			echo '<span class="ap773-db-item-label">' . esc_html( $item['label'] ) . '</span>';
-			echo '</a>';
+			if ( ! $ready && current_user_can( 'manage_options' ) ) { echo '<small style="margin-left:auto">' . esc_html__( 'Configure link', 'panelra-dashboard-builder' ) . '</small>'; }
+			echo $ready ? '</a>' : '</span>';
 		}
 		echo '</div></div>';
 	}
@@ -2631,11 +2643,13 @@ class Pnlrdb_Dashboard_Builder {
 		}
 		echo '<div class="ap773-db-actions-grid">';
 		foreach ( $items as $item ) {
-			$url = ! empty( $item['url'] ) ? $item['url'] : '#';
-			echo '<a class="ap773-db-action-card" href="' . esc_url( $url ) . '">';
+			$url = isset( $item['url'] ) ? trim( (string) $item['url'] ) : '';
+			$ready = '' !== $url && '#' !== $url;
+			echo $ready ? '<a class="ap773-db-action-card" href="' . esc_url( $url ) . '">' : '<span class="ap773-db-action-card" aria-disabled="true" style="cursor:default;opacity:.6">';
 			echo '<span class="ap773-db-action-icon">' . esc_html( $item['icon'] ) . '</span>';
 			echo '<span>' . esc_html( $item['label'] ) . '</span>';
-			echo '</a>';
+			if ( ! $ready && current_user_can( 'manage_options' ) ) { echo '<small>' . esc_html__( 'Configure link', 'panelra-dashboard-builder' ) . '</small>'; }
+			echo $ready ? '</a>' : '</span>';
 		}
 		echo '</div></div>';
 	}
@@ -2976,6 +2990,20 @@ class Pnlrdb_Dashboard_Builder {
 	 * @param array $raw Raw layout from AJAX request.
 	 * @return array Sanitized layout.
 	 */
+	/** Validate an imported template using the same sanitization rules as AJAX saves. */
+	public function sanitize_imported_layout( $raw ) {
+		if ( ! is_array( $raw ) || ! isset( $raw['sections'] ) || ! is_array( $raw['sections'] ) || count( $raw['sections'] ) > 100 ) {
+			return new WP_Error( 'pnlrdb_ie_layout', __( 'Invalid or oversized dashboard layout.', 'panelra-dashboard-builder' ) );
+		}
+		$total_blocks = 0;
+		foreach ( $raw['sections'] as $section ) {
+			if ( ! is_array( $section ) || ! is_array( $section['blocks'] ?? null ) ) { return new WP_Error( 'pnlrdb_ie_layout', __( 'Invalid dashboard sections.', 'panelra-dashboard-builder' ) ); }
+			$total_blocks += count( $section['blocks'] );
+			if ( $total_blocks > 1000 ) { return new WP_Error( 'pnlrdb_ie_layout', __( 'Too many dashboard blocks.', 'panelra-dashboard-builder' ) ); }
+		}
+		return $this->sanitize_layout( $raw );
+	}
+
 	private function sanitize_layout( $raw ) {
 		$layout = array(
 			'enabled'              => ! empty( $raw['enabled'] ),
@@ -3013,6 +3041,7 @@ class Pnlrdb_Dashboard_Builder {
 				$clean_section['blocks'][] = array(
 					'id'   => sanitize_key( isset( $block['id'] ) ? $block['id'] : uniqid( 'b_', false ) ),
 					'type' => $type,
+					'roles' => $this->sanitize_roles( isset( $block['roles'] ) ? $block['roles'] : array( 'all' ) ),
 					'col'  => max( 0, min( 2, absint( isset( $block['col'] ) ? $block['col'] : 0 ) ) ),
 					'span' => max( 1, min( 12, absint( isset( $block['span'] ) ? $block['span'] : 12 ) ) ),
 					'data' => $this->sanitize_block_data( $type, isset( $block['data'] ) ? $block['data'] : array() ),
@@ -3104,13 +3133,9 @@ class Pnlrdb_Dashboard_Builder {
 			}
 
 			$icon   = sanitize_text_field( isset( $item['icon'] ) ? $item['icon'] : '•' );
-			$url    = esc_url_raw( isset( $item['url'] ) ? $item['url'] : '#' );
+			$url    = esc_url_raw( isset( $item['url'] ) ? $item['url'] : '' );
 			$source = sanitize_key( isset( $item['source'] ) ? $item['source'] : 'manual' );
 			$choice = sanitize_text_field( isset( $item['choice'] ) ? $item['choice'] : '' );
-
-			if ( '' === $url ) {
-				$url = '#';
-			}
 
 			$clean['items_data'][] = array(
 				'icon'   => '' !== $icon ? $icon : '•',

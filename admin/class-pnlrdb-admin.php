@@ -506,7 +506,7 @@ class Pnlrdb_Admin {
 	private function render_tab( $tab ) {
 		$allowed_tabs = array(
 			'colors', 'menu', 'adminbar', 'notices', 'roles',
-			'maintenance', 'tutorials', 'dashboard', 'logs',
+			'maintenance', 'tutorials', 'dashboard', 'logs', 'import-export',
 		);
 
 		if ( in_array( $tab, $allowed_tabs, true ) ) {
