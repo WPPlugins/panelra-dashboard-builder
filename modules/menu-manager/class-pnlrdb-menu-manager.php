@@ -19,6 +19,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Pnlrdb_Menu_Manager {
 
+	/** Original main-menu labels captured before Panelra applies its own renames. */
+	private static $original_labels = array();
+
+	/**
+	 * Labels as provided by WordPress/plugins before Panelra customizes them.
+	 * Used for accurate comparison in the Menu settings UI only.
+	 *
+	 * @return array
+	 */
+	public static function get_original_labels() {
+		return self::$original_labels;
+	}
+
 	/**
 	 * Register hooks.
 	 */
@@ -96,6 +109,16 @@ class Pnlrdb_Menu_Manager {
 	 * @return void
 	 */
 	private function apply_renames( &$menu ) {
+		// Capture the display labels *before* replacing them so the settings table
+		// continues to show a useful original-vs-custom comparison.
+		if ( is_array( $menu ) && empty( self::$original_labels ) ) {
+			foreach ( $menu as $item ) {
+				if ( isset( $item[0], $item[2] ) && is_string( $item[2] ) && '' !== $item[2] ) {
+					self::$original_labels[ $item[2] ] = wp_strip_all_tags( $item[0] );
+				}
+			}
+		}
+
 		$names = get_option( 'pnlrdb_menu_names', array() );
 		if ( empty( $names ) || ! is_array( $menu ) ) {
 			return;

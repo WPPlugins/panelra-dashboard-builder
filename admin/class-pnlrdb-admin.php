@@ -192,6 +192,24 @@ class Pnlrdb_Admin {
 			PNLRDB_VERSION
 		);
 
+		// Isolated Menu tab enhancements; no changes to other settings screens.
+		$current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'menu' === $current_tab ) {
+			wp_enqueue_style(
+				'pnlrdb-tab-menu-css',
+				PNLRDB_PLUGIN_URL . 'admin/css/pnlrdb-tab-menu.css',
+				array( 'pnlrdb-css' ),
+				PNLRDB_VERSION
+			);
+			wp_enqueue_script(
+				'pnlrdb-tab-menu-js',
+				PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-tab-menu.js',
+				array(),
+				PNLRDB_VERSION,
+				true
+			);
+		}
+
 		wp_enqueue_style(
 			'pnlrdb-tab-colors-css',
 			PNLRDB_PLUGIN_URL . 'admin/css/pnlrdb-tab-colors.css',
@@ -480,7 +498,7 @@ class Pnlrdb_Admin {
 					<?php endif; ?>
 
 					<?php if ( $use_form ) : ?>
-						<form method="post" action="options.php" class="ap773-form">
+						<form method="post" action="options.php" class="ap773-form<?php echo 'menu' === $tab ? ' ap773-form--menu' : ''; ?>">
 							<?php settings_fields( $this->get_group_for_tab( $tab ) ); ?>
 							<?php $this->render_tab( $tab ); ?>
 							<div class="ap773-form-footer">

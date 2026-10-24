@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.1.1 =
+* Improved Menu customization with search, filtering, clearer guidance, and easier restoration of default labels.
+* Refined Menu settings layout, responsive controls, and saving on long lists.
+* Added optional review requests and feedback links with user-controlled reminders.
+
 
 = 2.1.0 =
 * Added JSON template export for the Dashboard Builder or complete Panelra configuration.

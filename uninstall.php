@@ -45,3 +45,5 @@ foreach ( $pnlrdb_free_options as $pnlrdb_option ) {
 // Remove per-user meta (dark mode preference).
 // ---------------------------------------------------------------------------
 delete_metadata( 'user', 0, 'pnlrdb_dark_mode', '', true );
+// Review reminder preferences (introduced in 2.1.1).
+delete_metadata( 'user', 0, 'pnlrdb_review_prompt_state', '', true );

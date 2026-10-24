@@ -48,6 +48,7 @@ class Pnlrdb_Loader {
 			'dashboard-builder/class-pnlrdb-dashboard-builder.php',
 			'import-export/class-pnlrdb-template-adapter.php',
 			'import-export/class-pnlrdb-import-export.php',
+			'review-manager/class-pnlrdb-review-manager.php',
 		);
 
 		foreach ( $modules as $file ) {
@@ -81,6 +82,7 @@ class Pnlrdb_Loader {
 		if ( class_exists( 'Pnlrdb_Dashboard_Manager' ) )  { new Pnlrdb_Dashboard_Manager(); }
 		if ( class_exists( 'Pnlrdb_Dashboard_Builder' ) )  { new Pnlrdb_Dashboard_Builder(); }
 		if ( is_admin() && class_exists( 'Pnlrdb_Import_Export' ) ) { new Pnlrdb_Import_Export(); }
+		if ( is_admin() && class_exists( 'Pnlrdb_Review_Manager' ) ) { new Pnlrdb_Review_Manager(); }
 
 		/**
 		 * Fires after all Free modules are loaded.

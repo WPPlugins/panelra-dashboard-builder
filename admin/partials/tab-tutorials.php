@@ -14,6 +14,32 @@ $pnlrdb_embed_url    = 'https://www.youtube.com/embed/O-Xx98nyBu4?rel=0';
 $pnlrdb_embed_html   = wp_oembed_get( $pnlrdb_tutorial_url, array( 'width' => 960 ) );
 ?>
 
+<?php if ( current_user_can( 'manage_options' ) && class_exists( 'Pnlrdb_Review_Manager' ) ) : ?>
+<div class="pnlrdb-review-help">
+	<div class="pnlrdb-review-help__icon" aria-hidden="true">
+		<svg viewBox="0 0 24 24" width="30" height="30" fill="none" focusable="false">
+			<path d="m12 2.8 2.82 5.72 6.31.92-4.56 4.44 1.08 6.28L12 17.2l-5.65 2.96 1.08-6.28L2.87 9.44l6.31-.92L12 2.8Z" fill="currentColor" />
+		</svg>
+	</div>
+	<div class="pnlrdb-review-help__content">
+		<span class="pnlrdb-review-help__eyebrow"><?php esc_html_e( 'SUPPORT PANELRA', 'panelra-dashboard-builder' ); ?></span>
+		<h3><?php esc_html_e( 'Enjoying Panelra? Help us grow!', 'panelra-dashboard-builder' ); ?></h3>
+		<p><?php esc_html_e( 'If Panelra makes managing WordPress easier, consider sharing an honest review. Your feedback helps us improve and reach more users.', 'panelra-dashboard-builder' ); ?></p>
+	</div>
+	<div class="pnlrdb-review-help__actions">
+		<a class="button pnlrdb-review-help__cta" href="<?php echo esc_url( Pnlrdb_Review_Manager::review_link() ); ?>" target="_blank" rel="noopener noreferrer">
+			<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true" focusable="false"><path d="m12 3 2.78 5.64 6.22.9-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.9L12 3Z" fill="currentColor" /></svg>
+			<?php esc_html_e( 'Leave a review', 'panelra-dashboard-builder' ); ?> <span aria-hidden="true">&#8599;</span>
+		</a>
+		<div class="pnlrdb-review-help__secondary">
+			<a class="button pnlrdb-review-help__secondary-link" href="<?php echo esc_url( Pnlrdb_Review_Manager::SUPPORT_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get support', 'panelra-dashboard-builder' ); ?></a>
+			<span aria-hidden="true">&middot;</span>
+			<a class="button pnlrdb-review-help__secondary-link" href="<?php echo esc_url( Pnlrdb_Review_Manager::SUPPORT_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Suggest a feature', 'panelra-dashboard-builder' ); ?></a>
+		</div>
+	</div>
+</div>
+<?php endif; ?>
+
 <div class="ap773-card">
 	<div class="ap773-header">
 		<h2 class="ap773-section-title"><?php esc_html_e( 'Video Tutorial', 'panelra-dashboard-builder' ); ?></h2>

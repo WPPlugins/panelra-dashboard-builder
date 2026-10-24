@@ -1,0 +1,66 @@
+/* Panelra 2.1.1 — Menu tab only. No global settings or menu styles. */
+.ap773-page .pnlrdb-menu-guide {
+  background: linear-gradient(115deg,#eef2ff 0%,#f8fafc 72%);
+  border: 1px solid #dfe5fb; border-radius: 14px;
+  margin: 0 0 20px; padding: 22px 24px; color: #27344a;
+}
+.ap773-page .pnlrdb-menu-guide__intro {display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.ap773-page .pnlrdb-menu-guide__icon {height:42px;width:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;background:#e0e7ff;color:#4f46e5;}
+.ap773-page .pnlrdb-menu-guide__icon svg {width:24px;height:24px;}
+.ap773-page .pnlrdb-menu-guide h3 {font-size:17px;font-weight:750;margin:0 0 4px;color:#111f3a !important;line-height:1.25;}
+.ap773-page .pnlrdb-menu-guide p {margin:0;font-size:13px;line-height:1.5;color:#526078 !important;}
+.ap773-page .pnlrdb-menu-guide__steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.ap773-page .pnlrdb-menu-guide__step {display:flex;gap:9px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #e5eaf6;min-width:0;}
+.ap773-page .pnlrdb-menu-guide__step > span {display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:#eef2ff;color:#4f46e5 !important;font-weight:750;font-size:12px;}
+.ap773-page .pnlrdb-menu-guide__step strong {display:block;margin-bottom:3px;font-size:12px;color:#18263f;}
+.ap773-page .pnlrdb-menu-guide__step small {display:block;font-size:11px;line-height:1.5;color:#64748b;}
+.ap773-page .pnlrdb-menu-renamer {padding:0;overflow:hidden;}
+.ap773-page .pnlrdb-menu-renamer__header {display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 23px 14px;}
+.ap773-page .pnlrdb-menu-renamer__heading {display:flex;align-items:center;gap:9px;}
+.ap773-page .pnlrdb-menu-renamer__heading svg {color:#6366f1;flex:0 0 17px;}
+.ap773-page .pnlrdb-menu-renamer__heading h3 {font-size:15px;font-weight:750;margin:0;color:#17233b;}
+.ap773-page .pnlrdb-menu-renamer__header p {font-size:12px;margin:5px 0 0;color:#64748b !important;line-height:1.5;}
+.ap773-page .pnlrdb-menu-renamer__summary {white-space:nowrap;border:1px solid #dfe5ff;background:#f0f2ff;border-radius:22px;padding:6px 11px;color:#484c98;font-size:12px;}
+.ap773-page .pnlrdb-menu-renamer__summary strong {color:#4338ca;font-weight:750;}
+.ap773-page .pnlrdb-menu-renamer__toolbar {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 23px 17px;}
+.ap773-page .pnlrdb-menu-renamer__search-wrap {display:flex;align-items:center;flex:1 1 225px;position:relative;max-width:420px;}
+.ap773-page .pnlrdb-menu-renamer__search-wrap svg {pointer-events:none;position:absolute;left:11px;height:17px;width:17px;color:#8b97ad;}
+.ap773-page #pnlrdb-menu-search {width:100%;min-height:37px;padding:7px 12px 7px 38px;border:1px solid #dce3ef;border-radius:8px;background:#fff;color:#18263f;font:inherit;font-size:13px;box-shadow:none;}
+.ap773-page #pnlrdb-menu-search:focus {outline:2px solid #c7d2fe;outline-offset:0;border-color:#818cf8;}
+.ap773-page .pnlrdb-menu-renamer__filter {display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#475569 !important;font-size:12px;cursor:pointer;}
+.ap773-page .pnlrdb-menu-renamer__filter input {margin:0;}
+.ap773-page .pnlrdb-menu-renamer__count {margin-left:auto;font-size:12px;color:#64748b !important;white-space:nowrap;}
+.ap773-page .pnlrdb-menu-renamer__table {table-layout:fixed;width:100%;}
+.ap773-page .pnlrdb-menu-renamer__table thead th:first-child {width:56%;}
+.ap773-page .pnlrdb-menu-renamer__table thead th {padding:12px 23px;border-radius:0;}
+.ap773-page .pnlrdb-menu-renamer__table tbody td {padding:11px 23px;}
+.ap773-page .pnlrdb-menu-renamer__table tbody td:first-child {overflow-wrap:anywhere;}
+.ap773-page .pnlrdb-menu-renamer__name {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ap773-page .pnlrdb-menu-renamer__original {font-size:13px;color:#213149 !important;font-weight:600;}
+.ap773-page .pnlrdb-menu-renamer__badge {background:#eaf8f1;color:#167048 !important;border-radius:20px;font-size:10px;font-weight:700;padding:3px 7px;white-space:nowrap;}
+.ap773-page .pnlrdb-menu-renamer__table .ap773-slug {display:block;margin-top:4px;line-height:1.45;font-size:11px;overflow-wrap:anywhere;}
+.ap773-page .pnlrdb-menu-renamer__edit {display:flex;align-items:center;gap:7px;}
+.ap773-page .pnlrdb-menu-renamer__input {max-width:none;width:100%;min-width:0;}
+.ap773-page .pnlrdb-menu-renamer__clear {flex:0 0 27px;height:27px;width:27px;display:grid;place-items:center;background:#f1f5f9;color:#64748b;border:0;border-radius:6px;cursor:pointer;padding:5px;}
+.ap773-page .pnlrdb-menu-renamer__clear:hover {background:#fee2e2;color:#b91c1c;}
+.ap773-page .pnlrdb-menu-renamer__clear svg {height:13px;width:13px;}
+.ap773-page .pnlrdb-menu-renamer__empty {text-align:center;padding:28px 16px !important;color:#64748b !important;}
+.ap773-page .pnlrdb-menu-renamer__row[hidden], .ap773-page #pnlrdb-menu-no-results[hidden], .ap773-page .pnlrdb-menu-renamer__clear[hidden], .ap773-page .pnlrdb-menu-renamer__badge[hidden] {display:none !important;}
+.ap773-page .ap773-form--menu .ap773-form-footer {position:sticky;bottom:0;z-index:12;margin-top:8px;padding:14px 16px;background:rgba(248,250,255,.97);border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 5px 28px rgba(30,41,59,.10);backdrop-filter:blur(8px);}
+@media (max-width:750px) {
+  .ap773-page .pnlrdb-menu-guide {padding:18px;}
+  .ap773-page .pnlrdb-menu-guide__steps {grid-template-columns:1fr;}
+  .ap773-page .pnlrdb-menu-renamer__header {padding:18px 15px 14px;}
+  .ap773-page .pnlrdb-menu-renamer__toolbar {padding:0 15px 16px;}
+  .ap773-page .pnlrdb-menu-renamer__table thead th,.ap773-page .pnlrdb-menu-renamer__table tbody td {padding:11px 13px;}
+  .ap773-page .pnlrdb-menu-renamer__table thead th:first-child {width:48%;}
+  .ap773-page .pnlrdb-menu-renamer__edit {gap:4px;}
+}
+@media (max-width:470px) {
+  .ap773-page .pnlrdb-menu-renamer__header {align-items:flex-start;flex-direction:column;}
+  .ap773-page .pnlrdb-menu-renamer__table thead {display:none;}
+  .ap773-page .pnlrdb-menu-renamer__table,.ap773-page .pnlrdb-menu-renamer__table tbody,.ap773-page .pnlrdb-menu-renamer__table tr,.ap773-page .pnlrdb-menu-renamer__table td {display:block;width:100%;}
+  .ap773-page .pnlrdb-menu-renamer__table tbody td {padding:9px 15px;}
+  .ap773-page .pnlrdb-menu-renamer__table tbody td + td {padding-top:0;padding-bottom:14px;}
+  .ap773-page .pnlrdb-menu-renamer__table tbody tr {border-bottom:1px solid #e8edf3;}
+}
