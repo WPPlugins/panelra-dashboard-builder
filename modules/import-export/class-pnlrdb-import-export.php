@@ -30,7 +30,7 @@ class Pnlrdb_Import_Export {
 
 	public function enqueue_assets( $hook ) {
 		if ( 'toplevel_page_pnlrdb-settings' !== $hook ) { return; }
-		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only asset enqueue decision.
 		if ( 'import-export' !== $tab && 'dashboard' !== $tab ) { return; }
 		wp_enqueue_style( 'pnlrdb-import-export', PNLRDB_PLUGIN_URL . 'modules/import-export/pnlrdb-import-export.css', array(), PNLRDB_VERSION );
 		wp_enqueue_script( 'pnlrdb-import-export', PNLRDB_PLUGIN_URL . 'modules/import-export/pnlrdb-import-export.js', array(), PNLRDB_VERSION, true );
@@ -47,9 +47,8 @@ class Pnlrdb_Import_Export {
 		);
 	}
 
-	private function authorize( $nonce ) {
+	private function authorize() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Permission denied.', 'panelra-dashboard-builder' ), '', array( 'response' => 403 ) ); }
-		check_admin_referer( $nonce );
 	}
 
 	private function url( $notice = '' ) {
@@ -75,7 +74,8 @@ class Pnlrdb_Import_Export {
 	}
 
 	public function export() {
-		$this->authorize( 'pnlrdb_ie_export' );
+		$this->authorize();
+		check_admin_referer( 'pnlrdb_ie_export' );
 		$mode = isset( $_POST['scope'] ) && 'dashboard' === sanitize_key( wp_unslash( $_POST['scope'] ) ) ? 'dashboard' : 'full';
 		$groups = 'dashboard' === $mode ? array( 'dashboard' ) : array_keys( self::groups() );
 		$name = sanitize_text_field( wp_unslash( $_POST['template_name'] ?? '' ) );
@@ -167,15 +167,26 @@ class Pnlrdb_Import_Export {
 	}
 
 	public function preview() {
-		$this->authorize( 'pnlrdb_ie_preview' );
-		if ( empty( $_FILES['template_file'] ) || ! isset( $_FILES['template_file']['error'] ) || UPLOAD_ERR_OK !== (int) $_FILES['template_file']['error'] ) {
+		$this->authorize();
+		check_admin_referer( 'pnlrdb_ie_preview' );
+		if ( empty( $_FILES['template_file'] ) || ! is_array( $_FILES['template_file'] ) ) {
 			$this->flash( __( 'Choose a valid JSON file.', 'panelra-dashboard-builder' ) );
 		}
-		$file = $_FILES['template_file'];
-		if ( ! is_uploaded_file( $file['tmp_name'] ) || (int) $file['size'] > self::MAX_BYTES || (int) $file['size'] < 1 || 'json' !== strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) ) {
+		// PHP supplies upload metadata as an array. Validate each field before using it.
+		$file = $_FILES['template_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload metadata is validated and sanitized below.
+		if ( ! isset( $file['error'], $file['size'], $file['tmp_name'], $file['name'] )
+			|| UPLOAD_ERR_OK !== (int) $file['error']
+			|| ! is_string( $file['tmp_name'] )
+			|| ! is_string( $file['name'] ) ) {
+			$this->flash( __( 'Choose a valid JSON file.', 'panelra-dashboard-builder' ) );
+		}
+		$tmp_name = sanitize_text_field( wp_unslash( $file['tmp_name'] ) );
+		$file_name = sanitize_file_name( wp_unslash( $file['name'] ) );
+		$file_size = absint( $file['size'] );
+		if ( ! is_uploaded_file( $tmp_name ) || $file_size > self::MAX_BYTES || $file_size < 1 || 'json' !== strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) ) ) {
 			$this->flash( __( 'Only JSON templates up to 2 MB can be uploaded.', 'panelra-dashboard-builder' ) );
 		}
-		$json = file_get_contents( $file['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$json = file_get_contents( $tmp_name ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Verified PHP upload temporary file.
 		$doc = json_decode( $json, true, 35 );
 		if ( JSON_ERROR_NONE !== json_last_error() ) { $this->flash( __( 'Invalid JSON document.', 'panelra-dashboard-builder' ) ); }
 		$allowed_groups = $this->validate_document( $doc );
@@ -265,7 +276,8 @@ class Pnlrdb_Import_Export {
 	}
 
 	public function apply() {
-		$this->authorize( 'pnlrdb_ie_apply' );
+		$this->authorize();
+		check_admin_referer( 'pnlrdb_ie_apply' );
 		$preview = get_transient( 'pnlrdb_ie_preview_' . get_current_user_id() );
 		$token = sanitize_text_field( wp_unslash( $_POST['preview_token'] ?? '' ) );
 		if ( ! is_array( $preview ) || ! hash_equals( $preview['token'], $token ) ) { $this->flash( __( 'Import preview expired. Upload the file again.', 'panelra-dashboard-builder' ) ); }
@@ -297,7 +309,8 @@ class Pnlrdb_Import_Export {
 	}
 
 	public function restore() {
-		$this->authorize( 'pnlrdb_ie_restore' );
+		$this->authorize();
+		check_admin_referer( 'pnlrdb_ie_restore' );
 		$backup = get_option( self::BACKUP, array() );
 		if ( empty( $backup['settings'] ) || ! is_array( $backup['settings'] ) ) { $this->flash( __( 'No backup is available.', 'panelra-dashboard-builder' ) ); }
 		foreach ( $backup['settings'] as $key => $value ) {

@@ -92,8 +92,10 @@ class Pnlrdb_Review_Manager {
 		if ( 'toplevel_page_pnlrdb-settings' === $screen->id ) {
 			$state = $this->record_visit( $this->get_state() );
 			// Only appearance and dashboard screens: don't interrupt import/export or tutorials.
-			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors';
-			if ( in_array( $tab, array( 'colors', 'dashboard' ), true ) && ! isset( $_GET['settings-updated'] ) && $this->eligible( $state ) && (int) $state['popup_count'] < self::MAX_POPUPS ) {
+			// Read-only tab navigation; no nonce is needed to select a settings screen.
+			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector.
+			// The Settings API flag is read-only; it is not used to authorize any write.
+			if ( in_array( $tab, array( 'colors', 'dashboard' ), true ) && ! isset( $_GET['settings-updated'] ) && $this->eligible( $state ) && (int) $state['popup_count'] < self::MAX_POPUPS ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display condition only.
 				$this->show_popup = true;
 			}
 		} elseif ( in_array( $screen->id, array( 'plugins', 'plugin-install' ), true ) ) {
@@ -120,8 +122,16 @@ class Pnlrdb_Review_Manager {
 		$state['stop'] = true;
 		update_user_meta( get_current_user_id(), self::META_KEY, $state );
 		nocache_headers();
-		wp_redirect( self::REVIEW_URL, 302, 'Panelra' ); // Fixed trusted destination, never user-provided.
+		// Permit only the fixed wordpress.org host for this explicit review-link redirect.
+		add_filter( 'allowed_redirect_hosts', array( $this, 'allow_review_redirect_host' ) );
+		wp_safe_redirect( self::REVIEW_URL, 302, 'Panelra' );
 		exit;
+	}
+
+	/** Allow wordpress.org only when handling the user's explicit review-link click. */
+	public function allow_review_redirect_host( $hosts ) {
+		$hosts[] = 'wordpress.org';
+		return array_unique( $hosts );
 	}
 
 	/** AJAX preference writes are restricted to administrators and checked via nonce. */

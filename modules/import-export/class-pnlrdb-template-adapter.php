@@ -23,6 +23,7 @@ class Pnlrdb_Template_Adapter {
 		}
 		foreach ( $layout['sections'] as $si => &$section ) {
 			if ( ! is_array( $section ) ) { continue; }
+			// translators: %d is the position of a section in an imported dashboard template.
 			$section_name = ! empty( $section['title'] ) ? (string) $section['title'] : sprintf( __( 'Section %d', 'panelra-dashboard-builder' ), $si + 1 );
 			$this->map_field( $section, 'cta_url', $section_name . ' / CTA', '', 'link' );
 			if ( empty( $section['blocks'] ) || ! is_array( $section['blocks'] ) ) { continue; }

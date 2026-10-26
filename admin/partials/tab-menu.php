@@ -73,8 +73,10 @@ global $menu;
 						       name="pnlrdb_menu_names[<?php echo esc_attr( $pnlrdb_slug ); ?>]"
 						       value="<?php echo esc_attr( $pnlrdb_custom ); ?>"
 						       placeholder="<?php echo esc_attr( $pnlrdb_orig ); ?>"
-						       aria-label="<?php echo esc_attr( sprintf( __( 'Custom label for %s', 'panelra-dashboard-builder' ), $pnlrdb_orig ) ); ?>">
-						<button type="button" class="pnlrdb-menu-renamer__clear" <?php echo '' === $pnlrdb_custom ? 'hidden' : ''; ?> aria-label="<?php echo esc_attr( sprintf( __( 'Clear custom label for %s', 'panelra-dashboard-builder' ), $pnlrdb_orig ) ); ?>" title="<?php esc_attr_e( 'Clear custom label', 'panelra-dashboard-builder' ); ?>">
+						       aria-label="<?php // translators: %s is the original WordPress admin menu label.
+							       echo esc_attr( sprintf( __( 'Custom label for %s', 'panelra-dashboard-builder' ), $pnlrdb_orig ) ); ?>">
+						<button type="button" class="pnlrdb-menu-renamer__clear" <?php echo '' === $pnlrdb_custom ? 'hidden' : ''; ?> aria-label="<?php // translators: %s is the original WordPress admin menu label.
+							echo esc_attr( sprintf( __( 'Clear custom label for %s', 'panelra-dashboard-builder' ), $pnlrdb_orig ) ); ?>" title="<?php esc_attr_e( 'Clear custom label', 'panelra-dashboard-builder' ); ?>">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
 						</button>
 					</div>
