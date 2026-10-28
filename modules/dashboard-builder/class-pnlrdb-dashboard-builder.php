@@ -2161,6 +2161,16 @@ class Pnlrdb_Dashboard_Builder {
 				continue;
 			}
 
+			// Hide unavailable optional integration blocks without changing the saved layout.
+			// An otherwise empty section must not leave a blank dashboard card or gap.
+			if ( ! empty( $section['blocks'] ) && is_array( $section['blocks'] ) ) {
+				$original_count = count( $section['blocks'] );
+				$section['blocks'] = array_values( array_filter( $section['blocks'], array( $this, 'is_dashboard_block_available' ) ) );
+				if ( $original_count && ! $section['blocks'] ) {
+					continue;
+				}
+			}
+
 			$cols = max( 1, min( 3, absint( isset( $section['cols'] ) ? $section['cols'] : 1 ) ) );
 
 			$pnlrdb_section_id    = isset( $section['id'] ) ? sanitize_html_class( $section['id'] ) : '';
@@ -2283,12 +2293,34 @@ class Pnlrdb_Dashboard_Builder {
 	}
 
 	/**
+	 * Check optional plugin dependencies only when displaying the dashboard.
+	 * Blocks remain in saved layouts and in the Builder if an integration is disabled.
+	 *
+	 * @param array $block Saved block configuration.
+	 * @return bool Whether the dashboard should display this block.
+	 */
+	private function is_dashboard_block_available( $block ) {
+		$type = isset( $block['type'] ) ? sanitize_key( $block['type'] ) : '';
+		if ( in_array( $type, array( 'folderra_top_pages', 'folderra_top_posts' ), true ) ) {
+			return class_exists( 'Pnlrdb_Folderra_Integration', false )
+				&& 'ready' === Pnlrdb_Folderra_Integration::get_builder_state()['status'];
+		}
+		if ( 'site_kit' === $type ) {
+			return defined( 'GOOGLESITEKIT_VERSION' ) || class_exists( 'Google\Site_Kit\Plugin', false );
+		}
+		return true;
+	}
+
+	/**
 	 * Render a single block.
 	 *
 	 * @param array $block Block array from the layout.
 	 * @return void
 	 */
 	private function render_block( $block ) {
+		if ( ! $this->is_dashboard_block_available( $block ) ) {
+			return;
+		}
 		$type = sanitize_key( isset( $block['type'] ) ? $block['type'] : '' );
 		$data = ( isset( $block['data'] ) && is_array( $block['data'] ) ) ? $block['data'] : array();
 		$block_id_class = isset( $block['id'] ) ? ' ap773-db-block--id-' . sanitize_html_class( $block['id'] ) : '';

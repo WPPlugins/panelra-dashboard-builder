@@ -32,6 +32,8 @@ var layout = Object.assign(
 	cfg.layout || {}
 );
 var blockTypes  = cfg.blockTypes || {};
+var folderra = cfg.folderra || { status: 'missing', url: '' };
+var siteKit = cfg.siteKit || { status: 'missing', url: '' };
 var templates   = cfg.templates || {};
 var allRoles    = cfg.roles || {};
 var actionChoices = cfg.actionChoices || [];
@@ -65,6 +67,7 @@ function init() {
    RENDER
 ============================================================ */
 function renderAll() {
+	renderIntegrationAlerts();
 	var root = $('#ap773-sections-root').empty();
 	if (!layout.sections || !layout.sections.length) {
 		$('#ap773-canvas-empty').show();
@@ -73,6 +76,75 @@ function renderAll() {
 	$('#ap773-canvas-empty').hide();
 	layout.sections.forEach(function(sec) { root.append(renderSection(sec)); });
 	applyRolePreview($('#ap773-role-preview').val());
+}
+
+/** Match the optional integration checks used in the frontend dashboard. */
+function unavailableIntegration(type) {
+	if (type === 'folderra_top_pages' || type === 'folderra_top_posts') {
+		return folderra.status === 'ready' ? null : 'folderra';
+	}
+	if (type === 'site_kit') {
+		return siteKit.status === 'ready' ? null : 'siteKit';
+	}
+	return null;
+}
+
+function integrationInfo(key) {
+	var state = key === 'folderra' ? folderra : siteKit;
+	var name = key === 'folderra' ? 'Folderra' : 'Google Site Kit';
+	var status = state.status || 'missing';
+	var msg = key === 'folderra'
+		? (status === 'inactive' ? i18n.folderraInactive : status === 'restricted' ? i18n.folderraRestricted : i18n.folderraMissing)
+		: (status === 'inactive' ? i18n.siteKitInactive : i18n.siteKitMissing);
+	var canOpen = status === 'inactive' ? cfg.canActivatePlugins : (status === 'missing' && cfg.canInstallPlugins);
+	var url = status === 'missing' && key === 'siteKit'
+		? cfg.siteKitInstallUrl : state.url;
+	return { name: name, message: msg, url: canOpen && url ? url : '', action: status === 'inactive' ? i18n.managePlugins : i18n.findPlugin };
+}
+
+/** Display one prominent, contextual notice for configured blocks whose plugins are unavailable. */
+function renderIntegrationAlerts() {
+	var $alert = $('#ap773-integration-alert');
+	if (!$alert.length) return;
+	var used = { folderra: [], siteKit: [] };
+	var count = 0;
+	(layout.sections || []).forEach(function(sec) {
+		(sec.blocks || []).forEach(function(block) {
+			var key = unavailableIntegration(block.type);
+			if (!key) return;
+			count++;
+			var label = (blockTypes[block.type] || {}).label || block.type;
+			if (used[key].indexOf(label) === -1) used[key].push(label);
+		});
+	});
+	var keys = ['folderra', 'siteKit'].filter(function(key) { return used[key].length > 0; });
+	if (!keys.length) { $alert.hide().empty(); return; }
+
+	var numberLabel = count === 1 ? i18n.integrationOneBlock : i18n.integrationManyBlocks;
+	var warningIcon = '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.8 1.7 18.6A1.9 1.9 0 0 0 3.3 21h17.4a1.9 1.9 0 0 0 1.6-2.4L13.7 3.8a1.9 1.9 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+	var html = '<div class="ap773-integration-alert-heading">' +
+		'<span class="ap773-integration-alert-icon">'+warningIcon+'</span>' +
+		'<div class="ap773-integration-alert-copy">' +
+		'<span class="ap773-integration-alert-eyebrow">'+esc(i18n.integrationNoticeLabel)+'</span>' +
+		'<h3>'+esc(i18n.integrationWarningTitle)+'</h3>' +
+		'<p>'+esc(i18n.integrationWarningHelp)+'</p></div>' +
+		'<span class="ap773-integration-alert-count">'+count+' '+esc(numberLabel)+'</span></div>' +
+		'<div class="ap773-integration-alert-list">';
+	keys.forEach(function(key) {
+		var info = integrationInfo(key);
+		html += '<div class="ap773-integration-alert-item">' +
+			'<div class="ap773-integration-alert-item-body">' +
+			'<strong>'+esc(info.name)+'</strong>' +
+			'<span class="ap773-integration-alert-item-status">'+esc(info.message)+'</span>' +
+			'<span class="ap773-integration-block-names">'+esc(i18n.integrationAffectedBlocks)+': '+used[key].map(esc).join(', ')+'</span>' +
+			'</div>';
+		if (info.url) {
+			html += '<a class="ap773-integration-alert-action" href="'+esc(info.url)+'">'+esc(info.action)+' <span aria-hidden="true">&rarr;</span></a>';
+		}
+		html += '</div>';
+	});
+	html += '</div>';
+	$alert.html(html).show();
 }
 
 function renderSection(sec) {
@@ -115,11 +187,13 @@ function renderSection(sec) {
 function renderBlock(b) {
 	var def = blockTypes[b.type] || {};
 	var _isText = (b.type === 'heading' || b.type === 'text');
-	var _blCls = _isText ? 'ap773-cs-block is-text-block' : 'ap773-cs-block is-media-block';
+	var dependency = unavailableIntegration(b.type);
+	var _blCls = (_isText ? 'ap773-cs-block is-text-block' : 'ap773-cs-block is-media-block') + (dependency ? ' is-integration-hidden' : '');
 	var $bl = $('<div class="'+_blCls+'" data-block-id="'+esc(b.id)+'" data-sec-id="'+esc(b.secId||'')+'">' +
 		'<div class="ap773-cs-block-header">' +
 			'<span class="ap773-cs-block-icon ap773-bl-icon--'+esc(b.type)+'">'+( def.icon||'' )+'</span>' +
 			'<span class="ap773-cs-block-label">'+esc(def.label||b.type)+'</span>' +
+			(dependency ? '<span class="ap773-cs-block-unavailable" title="'+esc(integrationInfo(dependency).message)+'">'+esc(i18n.blockHidden)+'</span>' : '') +
 			'<div class="ap773-cs-block-actions">' +
 				iconBtn('up-bl','<polyline points="18 15 12 9 6 15"/>',(i18n.moveUp || 'Move up')) +
 				iconBtn('down-bl','<polyline points="6 9 12 15 18 9"/>',(i18n.moveDown || 'Move down')) +
@@ -162,6 +236,9 @@ function blockPreview(b) {
 			return '<div class="prev-divider"></div>';
 		case 'site_kit':
 			return '<div class="prev-list"><strong>Google Site Kit</strong><span>Search Console · Analytics · 28 days</span></div>';
+		case 'folderra_top_pages':
+		case 'folderra_top_posts':
+			return '<div class="prev-list"><strong>'+esc(b.type === 'folderra_top_pages' ? 'Top Pages' : 'Top Posts')+'</strong><span>'+esc(folderra.status === 'ready' ? 'Folderra · Content views · '+({today:'Today',week:'7 days',month:'30 days',year:'Year',all:'All time'}[d.default_period||'week']||'7 days') : 'Requires Folderra')+'</span></div>';
 		case 'stats':
 			return '<div class="prev-stats" style="justify-content:'+(a==='center'?'center':a==='right'?'flex-end':'flex-start')+'">'+['Posts','Pages','Comments'].map(function(l){ return '<span class="prev-stat-chip">'+l+'</span>'; }).join('')+'</div>';
 		case 'hero':
@@ -211,6 +288,10 @@ function deselect() {
 function buildBlockInspector(b) {
 	var d = b.data || {};
 	var html = '';
+	var dependency = unavailableIntegration(b.type);
+	if (dependency) {
+		html += '<div class="ap773-insp-integration-warning">'+esc(i18n.blockHiddenHelp)+'<br><strong>'+esc(integrationInfo(dependency).message)+'</strong></div>';
+	}
 
 	switch(b.type) {
 		case 'heading':
@@ -249,6 +330,18 @@ function buildBlockInspector(b) {
 			html += icheckbox('Google Search performance (Search Console)','show_search', d.show_search!==false);
 			html += icheckbox('Compare with previous 28 days','show_change', d.show_change!==false);
 			html += '<div class="ap773-insp-help">Data is shown only when Google Site Kit is active, configured and accessible to the current user.</div>';
+			break;
+		case 'folderra_top_pages':
+		case 'folderra_top_posts':
+			html += '<div class="ap773-insp-sub">Content views powered by Folderra</div>';
+			html += ifield('Default period','default_period','select',d.default_period||'week','', [['today','Today'],['week','Last 7 days'],['month','Last 30 days'],['year','Last year'],['all','All time']]);
+			if (folderra.status !== 'ready') {
+				html += '<div class="ap773-insp-help">'+esc(folderra.status === 'inactive' ? 'Folderra is installed but inactive. Activate it from Plugins.' : folderra.status === 'restricted' ? 'You do not have permission to see Folderra analytics.' : 'Install the free Folderra plugin to enable these statistics.')+'</div>';
+				var folderraInfo = integrationInfo('folderra');
+				if (folderraInfo.url) { html += '<p><a target="_self" href="'+esc(folderraInfo.url)+'">'+esc(folderraInfo.action)+' &rarr;</a></p>'; }
+			} else {
+				html += '<div class="ap773-insp-help">Results are loaded from Folderra when the dashboard is opened. Period filters work independently for each block. The view counts may differ from Google Analytics.</div>';
+			}
 			break;
 		case 'stats':
 			html += '<div class="ap773-insp-sub">'+esc(i18n.showCounters || 'Show counters')+'</div>';
@@ -717,6 +810,8 @@ function defaultData(type) {
 		divider: {},
 		video:   { url:'', title:'', subtitle:'', duration:'', align:'left' },
 		stats:   { show_posts:true, show_pages:true, show_comments:true, show_users:false, show_media:false, align:'left' },
+		folderra_top_pages: { default_period:'week' },
+		folderra_top_posts: { default_period:'week' },
 		site_kit:{ show_visitors:true, show_search:true, show_change:true, period:28 },
 		hero:    { eyebrow:'Welcome', title:'Hero title', content:'Add a short dashboard message here.', theme:'blue', icon:'spark' },
 		link_list: { title:'Useful Links', items_data:[{icon:'🌐',label:'Visit website',url:'/',source:'manual'},{icon:'✏️',label:'Edit pages',url:'/wp-admin/edit.php?post_type=page',source:'manual'}] },

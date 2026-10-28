@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,20 @@ Instead of forcing users into the classic cluttered WordPress admin experience, 
 🎥 Watch the full Panelra tutorial:
 
 https://www.youtube.com/watch?v=O-Xx98nyBu4
+
+---
+
+## New in Panelra 2.2 — Optional Folderra Content Analytics
+
+Add **Top Pages** and **Top Posts** blocks to your custom Panelra dashboard to see the most viewed content on your site.
+
+- Filter each block independently by today, the last 7 or 30 days, the last year, or all time.
+- Open individual pages and posts directly from the dashboard.
+- Data is collected by the separate, free Folderra plugin; no Google account is needed.
+- Folderra is optional: Panelra works normally without it, and existing blocks remain saved if it is deactivated.
+- When Folderra is unavailable, configured blocks are hidden on the dashboard without being deleted; the Dashboard Builder shows a contextual warning and an optional setup link for authorized administrators.
+
+The figures represent Folderra's local view counts and may differ from Google Analytics statistics.
 
 ---
 
@@ -210,6 +224,11 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.0 =
+* Added optional Top Pages and Top Posts blocks powered by Folderra content view analytics.
+* Added independent time filters and direct links to viewed content.
+* Added contextual Folderra setup guidance when the plugin is unavailable, without requiring it for Panelra.
 
 = 2.1.2 =
 * Improved security checks and input validation in Import / Export and review actions.

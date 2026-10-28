@@ -44,6 +44,7 @@ class Pnlrdb_Loader {
 			'dark-mode/class-pnlrdb-dark-mode.php',
 			'theme-presets/class-pnlrdb-theme-presets.php',
 			'site-kit/class-pnlrdb-site-kit.php',
+			'folderra-integration/class-pnlrdb-folderra-integration.php',
 			'dashboard-manager/class-pnlrdb-dashboard-manager.php',
 			'dashboard-builder/class-pnlrdb-dashboard-builder.php',
 			'import-export/class-pnlrdb-template-adapter.php',
@@ -79,6 +80,7 @@ class Pnlrdb_Loader {
 		if ( class_exists( 'Pnlrdb_Dark_Mode' ) )          { new Pnlrdb_Dark_Mode(); }
 		if ( class_exists( 'Pnlrdb_Theme_Presets' ) )      { new Pnlrdb_Theme_Presets(); }
 		if ( class_exists( 'Pnlrdb_Site_Kit' ) )            { new Pnlrdb_Site_Kit(); }
+		if ( class_exists( 'Pnlrdb_Folderra_Integration' ) ) { new Pnlrdb_Folderra_Integration(); }
 		if ( class_exists( 'Pnlrdb_Dashboard_Manager' ) )  { new Pnlrdb_Dashboard_Manager(); }
 		if ( class_exists( 'Pnlrdb_Dashboard_Builder' ) )  { new Pnlrdb_Dashboard_Builder(); }
 		if ( is_admin() && class_exists( 'Pnlrdb_Import_Export' ) ) { new Pnlrdb_Import_Export(); }

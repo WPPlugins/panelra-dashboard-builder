@@ -377,3 +377,180 @@
 @media (max-width: 782px){
   #ap773-template-panel .ap773-template-grid{grid-template-columns:1fr !important;}
 }
+
+/* Optional integrations: prominent editor-only status, never output on the dashboard. */
+#ap773-builder .ap773-integration-alert {
+  display: block;
+  margin: 14px 0 18px;
+  padding: 0;
+  background: linear-gradient(115deg, #fff4d9 0%, #fffbf1 78%);
+  border: 1px solid #e9bb63;
+  border-left: 5px solid #d78a14;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(122, 76, 14, .09);
+  color: #633b07;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#ap773-builder .ap773-integration-alert-heading {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 19px 20px 15px;
+}
+#ap773-builder .ap773-integration-alert-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8d68e;
+  color: #744007;
+  border-radius: 12px;
+}
+#ap773-builder .ap773-integration-alert-copy { flex: 1; min-width: 0; }
+#ap773-builder .ap773-integration-alert-eyebrow {
+  display: block;
+  margin: 1px 0 4px;
+  color: #8b580c;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#ap773-builder .ap773-integration-alert-copy h3 {
+  margin: 0 0 6px;
+  color: #452b09;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+#ap773-builder .ap773-integration-alert-copy p { margin: 0; color: #78521f; font-size: 12px; }
+#ap773-builder .ap773-integration-alert-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: #79450f;
+  color: #fff;
+  border-radius: 100px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+}
+#ap773-builder .ap773-integration-alert-list {
+  display: grid;
+  gap: 8px;
+  padding: 0 20px 17px 78px;
+}
+#ap773-builder .ap773-integration-alert-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid #eddaa9;
+  background: rgba(255, 255, 255, .83);
+}
+#ap773-builder .ap773-integration-alert-item-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+#ap773-builder .ap773-integration-alert-item-body strong { font-weight: 750; color: #49300f; font-size: 13px; }
+#ap773-builder .ap773-integration-alert-item-status { color: #784d14; font-size: 12px; }
+#ap773-builder .ap773-integration-block-names { color: #916830; font-size: 11px; overflow-wrap: anywhere; }
+/* Self-contained alert actions. Deliberately independent of Panelra's color presets,
+   dark mode, WordPress admin schemes, and third-party admin theme link/button CSS. */
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action,
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:link,
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:visited {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 9px 14px !important;
+  border: 1px solid #78440f !important;
+  border-radius: 7px !important;
+  background: #78440f !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  transition: background-color .15s ease, border-color .15s ease !important;
+}
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:hover,
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:focus,
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:active {
+  background: #573007 !important;
+  background-image: none !important;
+  border-color: #573007 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action:focus-visible {
+  outline: 2px solid #573007 !important;
+  outline-offset: 3px !important;
+}
+body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action span {
+  color: inherit !important;
+  font: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+#ap773-builder .ap773-cs-block.is-integration-hidden:not(.is-selected) {
+  background: #fffbf1;
+  border: 1px dashed #cf9337;
+}
+#ap773-builder .ap773-cs-block-unavailable {
+  padding: 4px 7px;
+  background: #a65c12;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#ap773-builder .ap773-insp-integration-warning {
+  padding: 10px 11px;
+  border-radius: 7px;
+  border: 1px solid #d8a451;
+  background: #ffedc6;
+  color: #633b07;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#ap773-builder .ap773-insp-integration-warning strong { color: #4e300a; }
+@media (max-width: 782px) {
+  #ap773-builder .ap773-integration-alert-heading { flex-wrap: wrap; padding: 15px; gap: 11px; }
+  #ap773-builder .ap773-integration-alert-copy { flex-basis: calc(100% - 60px); }
+  #ap773-builder .ap773-integration-alert-count { margin-left: 55px; }
+  #ap773-builder .ap773-integration-alert-list { padding: 0 13px 13px; }
+  #ap773-builder .ap773-integration-alert-item { align-items: flex-start; flex-wrap: wrap; }
+  body.wp-admin #wpcontent #ap773-builder #ap773-integration-alert a.ap773-integration-alert-action { width: 100% !important; }
+  #ap773-builder .ap773-cs-block-unavailable { white-space: normal; text-align: center; }
+}

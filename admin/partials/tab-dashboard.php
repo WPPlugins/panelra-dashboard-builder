@@ -58,6 +58,9 @@ $pnlrdb_is_enabled = ! empty( $pnlrdb_layout['enabled'] );
 	</div>
 </div>
 
+<!-- Only shown when a saved/edited block depends on an unavailable plugin. -->
+<div id="ap773-integration-alert" class="ap773-integration-alert" role="status" aria-live="polite" style="display:none;"></div>
+
 <!-- Global options bar -->
 <div class="ap773-builder-opts" id="ap773-builder-opts" style="<?php echo $pnlrdb_is_enabled ? '' : 'opacity:.5;pointer-events:none;'; ?>">
 	<label class="ap773-checkbox-item">

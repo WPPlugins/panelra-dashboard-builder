@@ -217,11 +217,13 @@ class Pnlrdb_Admin {
 			PNLRDB_VERSION
 		);
 
+		// Builder assets may change during staging without a release version bump.
+		$pnlrdb_builder_css = PNLRDB_PLUGIN_DIR . 'admin/css/pnlrdb-tab-dashboard.css';
 		wp_enqueue_style(
 			'pnlrdb-tab-dashboard-css',
 			PNLRDB_PLUGIN_URL . 'admin/css/pnlrdb-tab-dashboard.css',
 			array( 'pnlrdb-css' ),
-			PNLRDB_VERSION
+			file_exists( $pnlrdb_builder_css ) ? (string) filemtime( $pnlrdb_builder_css ) : PNLRDB_VERSION
 		);
 
 		wp_enqueue_script(
@@ -245,11 +247,12 @@ class Pnlrdb_Admin {
 			)
 		);
 
+		$pnlrdb_builder_js = PNLRDB_PLUGIN_DIR . 'admin/js/pnlrdb-builder.js';
 		wp_enqueue_script(
 			'pnlrdb-builder',
 			PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-builder.js',
 			array( 'jquery', 'pnlrdb-js' ),
-			PNLRDB_VERSION,
+			file_exists( $pnlrdb_builder_js ) ? (string) filemtime( $pnlrdb_builder_js ) : PNLRDB_VERSION,
 			true
 		);
 		wp_localize_script(
@@ -260,6 +263,16 @@ class Pnlrdb_Admin {
 				'nonce'         => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? wp_create_nonce( Pnlrdb_Dashboard_Builder::NONCE_ACTION ) : '',
 				'layout'        => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_layout() : array(),
 				'blockTypes'    => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_block_types() : array(),
+				'folderra'      => class_exists( 'Pnlrdb_Folderra_Integration' ) ? Pnlrdb_Folderra_Integration::get_builder_state() : array( 'status' => 'missing', 'url' => '' ),
+				'siteKit'       => array(
+					'status' => ( defined( 'GOOGLESITEKIT_VERSION' ) || class_exists( 'Google\Site_Kit\Plugin', false ) )
+						? 'ready'
+						: ( file_exists( WP_PLUGIN_DIR . '/google-site-kit/google-site-kit.php' ) ? 'inactive' : 'missing' ),
+					'url'    => admin_url( 'plugins.php' ),
+				),
+				'canActivatePlugins' => current_user_can( 'activate_plugins' ),
+				'canInstallPlugins'  => current_user_can( 'install_plugins' ),
+				'siteKitInstallUrl'  => admin_url( 'plugin-install.php?s=google-site-kit&tab=search&type=term' ),
 				'templates'     => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_dashboard_templates() : array(),
 				'actionChoices' => $this->get_builder_action_choices(),
 				'roles'         => array_map( static function( $role ) { return $role['name']; }, get_editable_roles() ),
@@ -297,6 +310,21 @@ class Pnlrdb_Admin {
 					'newAction'      => __( 'New action', 'panelra-dashboard-builder' ),
 					'actions'        => __( 'Actions', 'panelra-dashboard-builder' ),
 					'links'          => __( 'Links', 'panelra-dashboard-builder' ),
+					'integrationNoticeLabel'  => __( 'Action needed', 'panelra-dashboard-builder' ),
+					'integrationOneBlock'     => __( 'block hidden', 'panelra-dashboard-builder' ),
+					'integrationManyBlocks'   => __( 'blocks hidden', 'panelra-dashboard-builder' ),
+					'integrationAffectedBlocks' => __( 'Affected blocks', 'panelra-dashboard-builder' ),
+					'integrationWarningTitle' => __( 'Some configured blocks are hidden from the dashboard', 'panelra-dashboard-builder' ),
+					'integrationWarningHelp'  => __( 'They remain saved and will reappear automatically when the required plugin is available.', 'panelra-dashboard-builder' ),
+					'blockHidden'             => __( 'Hidden on dashboard', 'panelra-dashboard-builder' ),
+					'blockHiddenHelp'         => __( 'This block is currently hidden from the dashboard because its integration is unavailable. Your configuration is preserved.', 'panelra-dashboard-builder' ),
+					'folderraMissing'         => __( 'Folderra is not installed.', 'panelra-dashboard-builder' ),
+					'folderraInactive'        => __( 'Folderra is installed but inactive.', 'panelra-dashboard-builder' ),
+					'folderraRestricted'      => __( 'Folderra analytics are not accessible to your account.', 'panelra-dashboard-builder' ),
+					'siteKitMissing'          => __( 'Google Site Kit is not installed.', 'panelra-dashboard-builder' ),
+					'siteKitInactive'         => __( 'Google Site Kit is installed but inactive.', 'panelra-dashboard-builder' ),
+					'managePlugins'           => __( 'Manage plugins', 'panelra-dashboard-builder' ),
+					'findPlugin'              => __( 'Find plugin', 'panelra-dashboard-builder' ),
 				),
 			)
 		);
