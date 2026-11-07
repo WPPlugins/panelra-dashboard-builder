@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,14 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.2 =
+* Fixed the collapsed admin menu retaining its expanded width and leaving unused sidebar space.
+* Restored compact-menu submenus and kept Gutenberg aligned when the sidebar is folded.
+
+= 2.2.1 =
+* Fixed an overlap between the custom admin sidebar and the Gutenberg page/post editor when using a non-default menu width.
+* Preserved the native fullscreen and mobile editor layouts.
 
 = 2.2.0 =
 * Added optional Top Pages and Top Posts blocks powered by Folderra content view analytics.

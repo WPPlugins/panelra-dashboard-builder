@@ -284,6 +284,7 @@ class Pnlrdb_Dashboard_Colors {
 	--ap773-primary-focus-ring: <?php echo esc_attr( $t['primary_focus_ring'] ); ?>;
 	--ap773-sidebar: <?php echo esc_attr( $t['sidebar_bg'] ); ?>;
 	--ap773-width: <?php echo esc_attr( $t['width'] ); ?>px;
+	--ap773-visible-width: var(--ap773-width);
 	--ap773-fs: <?php echo esc_attr( $t['font_size'] ); ?>px;
 	--ap773-fc: <?php echo esc_attr( $t['font_color'] ); ?>;
 	--ap773-btn-text: <?php echo esc_attr( $t['button_text'] ); ?>;
@@ -299,28 +300,37 @@ class Pnlrdb_Dashboard_Colors {
 }
 
 /* ---- WordPress left menu ---- */
+/* Follow WordPress's compact 36px menu whenever the sidebar is folded.
+ * Keep the user-configured width for the expanded menu. The 783-960px
+ * range is WordPress's automatic desktop/tablet folding breakpoint. */
+@media screen and (min-width: 783px) {
+	body.wp-admin.folded { --ap773-visible-width: 36px; }
+}
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	body.wp-admin.auto-fold { --ap773-visible-width: 36px; }
+}
+
 #adminmenuback,
 #adminmenuwrap,
 #adminmenu {
 	background: var(--ap773-sidebar) !important;
-	width: var(--ap773-width) !important;
+	width: var(--ap773-visible-width) !important;
 }
 #adminmenuwrap { overflow-y: auto; overflow-x: hidden; }
-#wpcontent, #wpfooter { margin-left: var(--ap773-width) !important; }
-.folded #adminmenuback,
-.folded #adminmenuwrap,
-.folded #adminmenu,
-.auto-fold #adminmenuback,
-.auto-fold #adminmenuwrap,
-.auto-fold #adminmenu {
-	width: var(--ap773-width) !important;
+#wpcontent, #wpfooter { margin-left: var(--ap773-visible-width) !important; }
+/*
+ * Gutenberg positions its fixed editor shell independently of #wpcontent,
+ * using WordPress's standard menu width. Match Panelra's custom sidebar width
+ * only while the WordPress admin sidebar is visible. Fullscreen and mobile
+ * editor layouts keep their native edge-to-edge positioning.
+ */
+@media screen and (min-width: 783px) {
+	body.block-editor-page:not(.is-fullscreen-mode) .interface-interface-skeleton {
+		left: var(--ap773-visible-width) !important;
+	}
 }
-.folded #wpcontent,
-.folded #wpfooter,
-.auto-fold #wpcontent,
-.auto-fold #wpfooter {
-	margin-left: var(--ap773-width) !important;
-}
+/* Keep the main menu, content, footer and Gutenberg on the same effective
+ * width (the base selectors above already cover folded/auto-fold states). */
 #adminmenu .wp-menu-arrow,
 #adminmenu .wp-menu-arrow div { display: none !important; }
 #adminmenu .wp-submenu {
@@ -439,6 +449,66 @@ class Pnlrdb_Dashboard_Colors {
 	color: var(--ap773-menu-text) !important;
 }
 
+
+/* Compact menu: restore icon-only navigation and flyout submenus instead of
+ * rendering an expanded accordion inside the 36px sidebar. */
+@media screen and (min-width: 783px) {
+	body.wp-admin.folded #adminmenuwrap { overflow: visible !important; }
+	body.wp-admin.folded #adminmenu > li.menu-top { width: 36px !important; }
+	body.wp-admin.folded #adminmenu > li.menu-top > a.menu-top {
+		width: 36px !important;
+		min-height: 36px !important;
+		padding: 0 !important;
+	}
+	body.wp-admin.folded #adminmenu .ap773-arrow { display: none !important; }
+	body.wp-admin.folded #adminmenu li.wp-has-submenu > .wp-submenu {
+		position: absolute !important;
+		left: 36px !important;
+		top: 0 !important;
+		width: 220px !important;
+		min-width: 200px !important;
+		margin: 0 !important;
+		padding: 4px 0 !important;
+		border-radius: 0 8px 8px 0 !important;
+		box-shadow: 0 5px 16px rgba(0, 0, 0, .2) !important;
+		z-index: 9999 !important;
+		display: none !important;
+	}
+	body.wp-admin.folded #adminmenu li.wp-has-submenu.opensub > .wp-submenu,
+	body.wp-admin.folded #adminmenu li.wp-has-submenu:hover > .wp-submenu,
+	body.wp-admin.folded #adminmenu li.wp-has-submenu:focus-within > .wp-submenu {
+		display: block !important;
+	}
+}
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	body.wp-admin.auto-fold #adminmenuwrap { overflow: visible !important; }
+	body.wp-admin.auto-fold #adminmenu > li.menu-top { width: 36px !important; }
+	body.wp-admin.auto-fold #adminmenu > li.menu-top > a.menu-top {
+		width: 36px !important;
+		min-height: 36px !important;
+		padding: 0 !important;
+	}
+	body.wp-admin.auto-fold #adminmenu .ap773-arrow { display: none !important; }
+	body.wp-admin.auto-fold #adminmenu li.wp-has-submenu > .wp-submenu {
+		position: absolute !important;
+		left: 36px !important;
+		top: 0 !important;
+		width: 220px !important;
+		min-width: 200px !important;
+		margin: 0 !important;
+		padding: 4px 0 !important;
+		border-radius: 0 8px 8px 0 !important;
+		box-shadow: 0 5px 16px rgba(0, 0, 0, .2) !important;
+		z-index: 9999 !important;
+		display: none !important;
+	}
+	body.wp-admin.auto-fold #adminmenu li.wp-has-submenu.opensub > .wp-submenu,
+	body.wp-admin.auto-fold #adminmenu li.wp-has-submenu:hover > .wp-submenu,
+	body.wp-admin.auto-fold #adminmenu li.wp-has-submenu:focus-within > .wp-submenu {
+		display: block !important;
+	}
+}
+
 /* ---- General admin typography ---- */
 <?php $pnlrdb_native_wp_content_colors = self::use_native_wp_content_colors(); ?>
 <?php if ( ! $pnlrdb_native_wp_content_colors && ! empty( $t['font'] ) ) : ?>
@@ -480,7 +550,6 @@ body.wp-admin #wpcontent li,
 .ap773-page .ap773-btn--primary:focus {
 	color: var(--ap773-btn-text) !important;
 }
-</style>
 		<?php
 
 		$css = ob_get_clean();
