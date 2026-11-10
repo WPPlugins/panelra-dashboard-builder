@@ -35,6 +35,7 @@ class Pnlrdb_Loader {
 
 		$modules = array(
 			'dashboard-colors/class-pnlrdb-dashboard-colors.php',
+			'editor-navigation/class-pnlrdb-editor-navigation.php',
 			'menu-manager/class-pnlrdb-menu-manager.php',
 			'admin-bar/class-pnlrdb-admin-bar.php',
 			'notice-manager/class-pnlrdb-notice-manager.php',
@@ -71,6 +72,7 @@ class Pnlrdb_Loader {
 		}
 
 		if ( class_exists( 'Pnlrdb_Dashboard_Colors' ) )  { new Pnlrdb_Dashboard_Colors(); }
+		if ( is_admin() && class_exists( 'Pnlrdb_Editor_Navigation' ) ) { new Pnlrdb_Editor_Navigation(); }
 		if ( class_exists( 'Pnlrdb_Menu_Manager' ) )       { new Pnlrdb_Menu_Manager(); }
 		if ( class_exists( 'Pnlrdb_Admin_Bar' ) )          { new Pnlrdb_Admin_Bar(); }
 		if ( class_exists( 'Pnlrdb_Notice_Manager' ) )     { new Pnlrdb_Notice_Manager(); }

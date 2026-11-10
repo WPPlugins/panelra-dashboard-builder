@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,11 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.3 =
+* Restored clear navigation back to the content list in the WordPress block editor.
+* Added a Panelra-styled return control for pages, posts, and custom post types, preserving native editor navigation when available.
+
 
 = 2.2.2 =
 * Fixed the collapsed admin menu retaining its expanded width and leaving unused sidebar space.
