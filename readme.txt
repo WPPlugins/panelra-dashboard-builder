@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.3
+Stable tag: 2.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,10 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.4 =
+* Replaced the empty Google Site Kit statistics area with a clear message when data is unavailable to non-admin users.
+* Added first-access setup guidance for Site Kit viewers in the Dashboard Builder block settings.
 
 = 2.2.3 =
 * Restored clear navigation back to the content list in the WordPress block editor.

@@ -330,6 +330,7 @@ function buildBlockInspector(b) {
 			html += icheckbox('Google Search performance (Search Console)','show_search', d.show_search!==false);
 			html += icheckbox('Compare with previous 28 days','show_change', d.show_change!==false);
 			html += '<div class="ap773-insp-help">Data is shown only when Google Site Kit is active, configured and accessible to the current user.</div>';
+			html += '<div class="ap773-insp-help">'+esc(i18n.siteKitFirstAccessHelp)+'</div>';
 			break;
 		case 'folderra_top_pages':
 		case 'folderra_top_posts':

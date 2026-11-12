@@ -323,6 +323,7 @@ class Pnlrdb_Admin {
 					'folderraRestricted'      => __( 'Folderra analytics are not accessible to your account.', 'panelra-dashboard-builder' ),
 					'siteKitMissing'          => __( 'Google Site Kit is not installed.', 'panelra-dashboard-builder' ),
 					'siteKitInactive'         => __( 'Google Site Kit is installed but inactive.', 'panelra-dashboard-builder' ),
+					'siteKitFirstAccessHelp'  => __( 'For non-admin users: share Analytics and Search Console with their role in Site Kit, temporarily make the Site Kit menu visible in Panelra, and ask them to open the Site Kit dashboard once. You can then hide the menu again without disabling data sharing.', 'panelra-dashboard-builder' ),
 					'managePlugins'           => __( 'Manage plugins', 'panelra-dashboard-builder' ),
 					'findPlugin'              => __( 'Find plugin', 'panelra-dashboard-builder' ),
 				),

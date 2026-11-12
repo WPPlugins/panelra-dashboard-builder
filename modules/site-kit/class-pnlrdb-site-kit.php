@@ -9,9 +9,9 @@ class Pnlrdb_Site_Kit {
  public function enqueue_styles($hook){ if('index.php'!==$hook)return; wp_enqueue_style('pnlrdb-site-kit',PNLRDB_PLUGIN_URL.'modules/site-kit/pnlrdb-site-kit.css',array(),PNLRDB_VERSION); }
  public function render_block($data,$block=array()){
   $data=$this->sanitize_block_data($data); if(!$this->is_site_kit_active()){ $this->notice(__('Google Site Kit is not active. Activate and configure Site Kit to display these statistics.','panelra-dashboard-builder'),true); return; }
-  $r=$this->get_dashboard_data(); if(is_wp_error($r)){ $this->notice($this->friendly_error($r),current_user_can('manage_options')); return; }
+  $r=$this->get_dashboard_data(); if(is_wp_error($r)){ $this->unavailable_notice($this->friendly_error($r)); return; }
   $vis=!empty($data['show_visitors'])&&!empty($r['analytics_available']); $search=!empty($data['show_search'])&&!empty($r['search_console_available']);
-  if(!$vis&&!$search){$this->notice(__('Site Kit data is not available for this user or the required modules are not connected.','panelra-dashboard-builder'),current_user_can('manage_options'));return;}
+  if(!$vis&&!$search){$this->unavailable_notice(__('Site Kit data is not available for this user or the required modules are not connected.','panelra-dashboard-builder'));return;}
   echo '<section class="pnlrdb-sk" aria-label="'.esc_attr__('Google Site Kit statistics','panelra-dashboard-builder').'"><div class="pnlrdb-sk__head"><strong>'.esc_html__('Site statistics','panelra-dashboard-builder').'</strong><span>'.esc_html__('Last 28 days','panelra-dashboard-builder').'</span></div>';
   if($search){
    echo '<div class="pnlrdb-sk__search"><span class="pnlrdb-sk__label">'.esc_html__('Google Search performance','panelra-dashboard-builder').'</span><div class="pnlrdb-sk__metrics">';
@@ -47,6 +47,7 @@ class Pnlrdb_Site_Kit {
  private function metric($l,$v,$c,$show,$formatted=false){echo '<div class="pnlrdb-sk__metric"><strong>'.esc_html($formatted?$v:number_format_i18n($v)).'</strong><span>'.esc_html($l).'</span>';if($show)$this->change($c);echo '</div>';}
  private function change($c){if(null===$c){echo '<span class="pnlrdb-sk__change pnlrdb-sk__change--new">—</span>';return;}$cl=$c>0?'up':($c<0?'down':'flat');$ar=$c>0?'↑ ':($c<0?'↓ ':'');echo '<span class="pnlrdb-sk__change pnlrdb-sk__change--'.esc_attr($cl).'">'.esc_html($ar.number_format_i18n(abs($c),1).'%').'</span>';}
  private function sparkline($v){if(count($v)<2)return;$max=max($v);$min=min($v);$range=max(1,$max-$min);$pts=array();$n=count($v);foreach($v as $i=>$x){$pts[]=round(($i/($n-1))*100,2).','.round(30-((($x-$min)/$range)*26),2);}echo '<svg class="pnlrdb-sk__spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="'.esc_attr(implode(' ',$pts)).'" /></svg>';}
+ private function unavailable_notice($admin_message){$message=current_user_can('manage_options')?$admin_message:__('Statistics are not available yet. Please contact your site administrator.','panelra-dashboard-builder');$this->notice($message,true);}
  private function notice($m,$show){if($show)echo '<div class="pnlrdb-sk pnlrdb-sk--notice"><strong>'.esc_html__('Google Site Kit','panelra-dashboard-builder').'</strong><span>'.esc_html($m).'</span></div>';}
  private function friendly_error($e){return __('Site Kit data is currently unavailable. Check that Analytics and/or Search Console are connected and accessible to this user.','panelra-dashboard-builder');}
 }
