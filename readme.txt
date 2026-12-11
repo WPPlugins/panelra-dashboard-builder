@@ -2,9 +2,9 @@
 Contributors: davelabs
 Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wordpress admin
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.4
+Stable tag: 2.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,13 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.5 =
+* Redesigned the default maintenance page with a responsive, locally bundled SVG background and subtle optional CSS animation.
+* Added a maintenance page preview without enabling maintenance mode, including unsaved Free design settings when JavaScript is available.
+* Added optional Panelra branding, disabled by default, and support for reduced-motion preferences.
+* Fixed a duplicate maintenance settings extension hook and included the new settings in Import / Export.
+* Updated the WordPress compatibility target to 7.2.
 
 = 2.2.4 =
 * Replaced the empty Google Site Kit statistics area with a clear message when data is unavailable to non-admin users.

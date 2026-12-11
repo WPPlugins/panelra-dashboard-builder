@@ -91,8 +91,10 @@ class Pnlrdb_Admin {
 			),
 			'pnlrdb_group_maintenance' => array(
 				array( 'pnlrdb_maintenance_enabled', 'integer', array( $this, 'sanitize_checkbox' ),   0 ),
-				array( 'pnlrdb_maintenance_title',   'string',  'sanitize_text_field',                 '' ),
-				array( 'pnlrdb_maintenance_message', 'string',  'sanitize_textarea_field',             '' ),
+				array( 'pnlrdb_maintenance_title',   'string',  'sanitize_text_field',                 __( 'Site under maintenance', 'panelra-dashboard-builder' ) ),
+				array( 'pnlrdb_maintenance_message', 'string',  'sanitize_textarea_field',             __( "We'll be back soon!", 'panelra-dashboard-builder' ) ),
+				array( 'pnlrdb_maintenance_animated', 'integer', array( $this, 'sanitize_checkbox' ), 1 ),
+				array( 'pnlrdb_maintenance_branding', 'integer', array( $this, 'sanitize_checkbox' ), 0 ),
 			),
 		);
 	}
@@ -194,6 +196,15 @@ class Pnlrdb_Admin {
 
 		// Isolated Menu tab enhancements; no changes to other settings screens.
 		$current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'maintenance' === $current_tab ) {
+			wp_enqueue_script(
+				'pnlrdb-maintenance-preview',
+				PNLRDB_PLUGIN_URL . 'modules/maintenance-mode/pnlrdb-maintenance-preview.js',
+				array(),
+				PNLRDB_VERSION,
+				true
+			);
+		}
 		if ( 'menu' === $current_tab ) {
 			wp_enqueue_style(
 				'pnlrdb-tab-menu-css',

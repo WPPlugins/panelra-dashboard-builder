@@ -1,0 +1,122 @@
+/* Standalone maintenance page. No theme, remote assets or frontend scripts. */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-height: 100%; background: #0e1022; }
+body.pnlrdb-maintenance {
+	margin: 0;
+	min-height: 100vh;
+	min-height: 100svh;
+	display: grid;
+	grid-template-rows: 1fr auto;
+	align-items: center;
+	justify-items: center;
+	position: relative;
+	isolation: isolate;
+	overflow-x: hidden;
+	padding: clamp(24px, 6vw, 72px);
+	color: #f7f6ff;
+	background: #0e1022 url("pnlrdb-maintenance-background.svg") center / cover no-repeat;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+	text-align: center;
+}
+.pnlrdb-maintenance::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: radial-gradient(ellipse at 22% 19%, rgba(128, 77, 255, .19), transparent 49%), radial-gradient(ellipse at 83% 79%, rgba(50, 120, 236, .13), transparent 47%);
+	opacity: .8;
+}
+.pnlrdb-maintenance__content {
+	width: 100%;
+	max-width: 720px;
+	min-width: 0;
+	padding: clamp(28px, 5vw, 56px) 0;
+	overflow-wrap: anywhere;
+}
+.pnlrdb-maintenance__icon {
+	width: 76px;
+	height: 76px;
+	display: grid;
+	place-items: center;
+	margin: 0 auto 28px;
+	border: 1px solid rgba(198, 171, 255, .44);
+	border-radius: 23px;
+	background: linear-gradient(145deg, #9160ee, #5233aa);
+	box-shadow: 0 16px 48px rgba(104, 57, 214, .29), inset 0 1px rgba(255,255,255,.2);
+	color: #fff;
+}
+.pnlrdb-maintenance__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	color: #d3c4ff;
+	font-size: .75rem;
+	line-height: 1.5;
+	font-weight: 650;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+}
+.pnlrdb-maintenance__eyebrow::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	flex: 0 0 7px;
+	border-radius: 50%;
+	background: #bda2ff;
+	box-shadow: 0 0 14px rgba(189, 162, 255, .7);
+}
+.pnlrdb-maintenance h1 {
+	font-size: clamp(2rem, 5vw, 3.5rem);
+	line-height: 1.12;
+	font-weight: 700;
+	letter-spacing: -.035em;
+	margin: 20px 0 18px;
+}
+.pnlrdb-maintenance__message {
+	max-width: 590px;
+	margin: 0 auto;
+	color: #cbc9df;
+	font-size: clamp(1.05rem, 2vw, 1.25rem);
+	line-height: 1.7;
+	white-space: pre-wrap;
+}
+.pnlrdb-maintenance__accent {
+	width: 76px;
+	height: 3px;
+	margin: 34px auto 0;
+	border-radius: 3px;
+	background: linear-gradient(90deg, transparent, #bba1ff, transparent);
+}
+.pnlrdb-maintenance__branding {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	color: #b1aec5;
+	font-size: .75rem;
+	line-height: 1.5;
+}
+.pnlrdb-maintenance__brand-name {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: .875rem;
+	font-weight: 650;
+	color: #d6cbf7;
+}
+/* A short ambient animation settles on its own, without an indefinite loader. */
+@media (prefers-reduced-motion: no-preference) {
+	.pnlrdb-maintenance--animated::before { animation: pnlrdb-maintenance-glow 4.8s ease-in-out both; }
+	.pnlrdb-maintenance--animated .pnlrdb-maintenance__accent { animation: pnlrdb-maintenance-accent 4.8s ease-in-out both; }
+}
+@keyframes pnlrdb-maintenance-glow {
+	0% { opacity: .8; }
+	50% { opacity: 1; }
+	100% { opacity: .8; }
+}
+@keyframes pnlrdb-maintenance-accent {
+	0%, 100% { transform: scaleX(1); opacity: .9; }
+	50% { transform: scaleX(1.35); opacity: 1; }
+}

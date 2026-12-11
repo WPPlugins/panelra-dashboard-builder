@@ -43,7 +43,7 @@ class Pnlrdb_Import_Export {
 			'appearance' => array( 'label' => __( 'Appearance', 'panelra-dashboard-builder' ), 'options' => array( 'pnlrdb_menu_width', 'pnlrdb_dashboard_colors', 'pnlrdb_dashboard_font', 'pnlrdb_dashboard_font_size', 'pnlrdb_dashboard_font_color', 'pnlrdb_dark_mode_global', 'pnlrdb_button_text_color', 'pnlrdb_active_theme_preset' ) ),
 			'menus'      => array( 'label' => __( 'Menus & roles', 'panelra-dashboard-builder' ), 'options' => array( 'pnlrdb_role_menu_visibility', 'pnlrdb_menu_names' ) ),
 			'admin'      => array( 'label' => __( 'Admin Bar, notices & widgets', 'panelra-dashboard-builder' ), 'options' => array( 'pnlrdb_hide_admin_bar_roles', 'pnlrdb_hide_notices', 'pnlrdb_hidden_dashboard_widgets' ) ),
-			'maintenance'=> array( 'label' => __( 'Maintenance content', 'panelra-dashboard-builder' ), 'options' => array( 'pnlrdb_maintenance_title', 'pnlrdb_maintenance_message', 'pnlrdb_maintenance_enabled' ) ),
+			'maintenance'=> array( 'label' => __( 'Maintenance content', 'panelra-dashboard-builder' ), 'options' => array( 'pnlrdb_maintenance_title', 'pnlrdb_maintenance_message', 'pnlrdb_maintenance_enabled', 'pnlrdb_maintenance_animated', 'pnlrdb_maintenance_branding' ) ),
 		);
 	}
 
@@ -225,7 +225,7 @@ class Pnlrdb_Import_Export {
 			if ( ! is_numeric( $value ) ) { return 220; }
 			return 'pnlrdb_menu_width' === $key ? max( 160, min( 500, absint( $value ) ) ) : max( 10, min( 22, absint( $value ) ) );
 		}
-		if ( in_array( $key, array( 'pnlrdb_hide_notices', 'pnlrdb_maintenance_enabled' ), true ) ) {
+		if ( in_array( $key, array( 'pnlrdb_hide_notices', 'pnlrdb_maintenance_enabled', 'pnlrdb_maintenance_animated', 'pnlrdb_maintenance_branding' ), true ) ) {
 			return 'pnlrdb_maintenance_enabled' === $key ? 0 : ( empty( $value ) ? 0 : 1 ); // Never activate maintenance from an import.
 		}
 		if ( in_array( $key, array( 'pnlrdb_dashboard_font_color', 'pnlrdb_button_text_color' ), true ) ) { return sanitize_hex_color( (string) $value ) ?: ''; }

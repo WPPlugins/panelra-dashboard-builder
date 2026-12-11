@@ -32,6 +32,8 @@ $pnlrdb_free_options = array(
 	'pnlrdb_maintenance_enabled',
 	'pnlrdb_maintenance_title',
 	'pnlrdb_maintenance_message',
+	'pnlrdb_maintenance_animated',
+	'pnlrdb_maintenance_branding',
 	'pnlrdb_hidden_dashboard_widgets',
 	'pnlrdb_logs',
 	'pnlrdb_dashboard_layout',
