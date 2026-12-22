@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.5
+Stable tag: 2.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,9 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.6 =
+* Removed the unused Domain Path header to resolve a Plugin Check warning for a nonexistent translation directory.
 
 = 2.2.5 =
 * Redesigned the default maintenance page with a responsive, locally bundled SVG background and subtle optional CSS animation.

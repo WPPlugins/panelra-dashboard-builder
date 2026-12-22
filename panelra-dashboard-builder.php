@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Panelra – Custom Admin Dashboard Builder
  * Description:       Customize your WordPress admin dashboard: colors, fonts, menu layout, admin bar, notices, maintenance mode and more.
- * Version:           2.2.5
+ * Version:           2.2.6
  * Requires at least: 6.0
  * Tested up to:      7.2
  * Requires PHP:      7.4
@@ -11,7 +11,6 @@
  * License:           GPL-2.0+
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       panelra-dashboard-builder
- * Domain Path:       /languages
  *
  * @package Panelra
  */
@@ -25,7 +24,7 @@ if ( defined( 'PNLRDB_VERSION' ) ) {
 	return;
 }
 
-define( 'PNLRDB_VERSION',    '2.2.5' );
+define( 'PNLRDB_VERSION',    '2.2.6' );
 define( 'PNLRDB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PNLRDB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'PNLRDB_BASENAME',   plugin_basename( __FILE__ ) );
