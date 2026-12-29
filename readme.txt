@@ -4,7 +4,7 @@ Tags: custom dashboard, custom admin, custom menu, admin menu editor, custom wor
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.6
+Stable tag: 2.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,6 +224,11 @@ No. Everything is visual.
 
 
 == Changelog ==
+
+= 2.2.7 =
+* Reduced unnecessary media library, color picker and tab-specific JavaScript loading on standard Free settings tabs.
+* Deferred Dashboard Builder configuration and content choices to the builder tab, retaining existing asset loading for Pro and settings extensions.
+* Preserved shared admin styles and existing dashboard behavior.
 
 = 2.2.6 =
 * Removed the unused Domain Path header to resolve a Plugin Check warning for a nonexistent translation directory.

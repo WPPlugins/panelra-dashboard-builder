@@ -184,9 +184,20 @@ class Pnlrdb_Admin {
 			'.toplevel_page_pnlrdb-settings #wpcontent { overflow-x: clip !important; }'
 		);
 
-		wp_enqueue_media();
-		wp_enqueue_style( 'wp-color-picker' );
-		wp_enqueue_script( 'wp-color-picker' );
+		$current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		// Preserve the existing assets for Pro, custom tabs and settings extensions.
+		$load_all_tab_assets = defined( 'PNLRDBPRO_VERSION' )
+			|| ! in_array( $current_tab, array( 'colors', 'menu', 'adminbar', 'notices', 'roles', 'maintenance', 'tutorials', 'dashboard', 'logs', 'import-export' ), true )
+			|| has_action( 'pnlrdb_after_' . $current_tab . '_settings' );
+
+		if ( $load_all_tab_assets || 'dashboard' === $current_tab ) {
+			wp_enqueue_media();
+		}
+		if ( $load_all_tab_assets || in_array( $current_tab, array( 'colors', 'dashboard' ), true ) ) {
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'wp-color-picker' );
+		}
 		wp_enqueue_style(
 			'pnlrdb-css',
 			PNLRDB_PLUGIN_URL . 'admin/css/pnlrdb-admin.css',
@@ -195,7 +206,6 @@ class Pnlrdb_Admin {
 		);
 
 		// Isolated Menu tab enhancements; no changes to other settings screens.
-		$current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'colors'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( 'maintenance' === $current_tab ) {
 			wp_enqueue_script(
 				'pnlrdb-maintenance-preview',
@@ -221,6 +231,7 @@ class Pnlrdb_Admin {
 			);
 		}
 
+		// Retain the shared tab styles, including the existing page layout overrides.
 		wp_enqueue_style(
 			'pnlrdb-tab-colors-css',
 			PNLRDB_PLUGIN_URL . 'admin/css/pnlrdb-tab-colors.css',
@@ -237,132 +248,139 @@ class Pnlrdb_Admin {
 			file_exists( $pnlrdb_builder_css ) ? (string) filemtime( $pnlrdb_builder_css ) : PNLRDB_VERSION
 		);
 
-		wp_enqueue_script(
-			'pnlrdb-tab-colors',
-			PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-tab-colors.js',
-			array( 'jquery', 'wp-color-picker', 'pnlrdb-js' ),
-			PNLRDB_VERSION,
-			true
-		);
-		wp_localize_script(
-			'pnlrdb-tab-colors',
-			'pnlrdbColors',
-			array(
-				'presets' => class_exists( 'Pnlrdb_Theme_Presets' ) ? Pnlrdb_Theme_Presets::get_presets() : array(),
-				'i18n'    => array(
-					'resetDefault' => __( 'Reset to WordPress default', 'panelra-dashboard-builder' ),
-					'applyTheme'   => __( 'Apply this theme', 'panelra-dashboard-builder' ),
-					'darkModeOn'   => __( 'Dark mode ON', 'panelra-dashboard-builder' ),
-					'lightMode'    => __( 'Light mode', 'panelra-dashboard-builder' ),
-				),
-			)
-		);
+		if ( $load_all_tab_assets || 'colors' === $current_tab ) {
+			wp_enqueue_script(
+				'pnlrdb-tab-colors',
+				PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-tab-colors.js',
+				array( 'jquery', 'wp-color-picker', 'pnlrdb-js' ),
+				PNLRDB_VERSION,
+				true
+			);
+			wp_localize_script(
+				'pnlrdb-tab-colors',
+				'pnlrdbColors',
+				array(
+					'presets' => class_exists( 'Pnlrdb_Theme_Presets' ) ? Pnlrdb_Theme_Presets::get_presets() : array(),
+					'i18n'    => array(
+						'resetDefault' => __( 'Reset to WordPress default', 'panelra-dashboard-builder' ),
+						'applyTheme'   => __( 'Apply this theme', 'panelra-dashboard-builder' ),
+						'darkModeOn'   => __( 'Dark mode ON', 'panelra-dashboard-builder' ),
+						'lightMode'    => __( 'Light mode', 'panelra-dashboard-builder' ),
+					),
+				)
+			);
+		}
 
-		$pnlrdb_builder_js = PNLRDB_PLUGIN_DIR . 'admin/js/pnlrdb-builder.js';
-		wp_enqueue_script(
-			'pnlrdb-builder',
-			PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-builder.js',
-			array( 'jquery', 'pnlrdb-js' ),
-			file_exists( $pnlrdb_builder_js ) ? (string) filemtime( $pnlrdb_builder_js ) : PNLRDB_VERSION,
-			true
-		);
-		wp_localize_script(
-			'pnlrdb-builder',
-			'pnlrdbBuilder',
-			array(
-				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-				'nonce'         => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? wp_create_nonce( Pnlrdb_Dashboard_Builder::NONCE_ACTION ) : '',
-				'layout'        => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_layout() : array(),
-				'blockTypes'    => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_block_types() : array(),
-				'folderra'      => class_exists( 'Pnlrdb_Folderra_Integration' ) ? Pnlrdb_Folderra_Integration::get_builder_state() : array( 'status' => 'missing', 'url' => '' ),
-				'siteKit'       => array(
-					'status' => ( defined( 'GOOGLESITEKIT_VERSION' ) || class_exists( 'Google\Site_Kit\Plugin', false ) )
-						? 'ready'
-						: ( file_exists( WP_PLUGIN_DIR . '/google-site-kit/google-site-kit.php' ) ? 'inactive' : 'missing' ),
-					'url'    => admin_url( 'plugins.php' ),
-				),
-				'canActivatePlugins' => current_user_can( 'activate_plugins' ),
-				'canInstallPlugins'  => current_user_can( 'install_plugins' ),
-				'siteKitInstallUrl'  => admin_url( 'plugin-install.php?s=google-site-kit&tab=search&type=term' ),
-				'templates'     => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_dashboard_templates() : array(),
-				'actionChoices' => $this->get_builder_action_choices(),
-				'roles'         => array_map( static function( $role ) { return $role['name']; }, get_editable_roles() ),
-				'allRolesLabel' => __( 'All roles', 'panelra-dashboard-builder' ),
-				'i18n'          => array(
-					'saving'          => __( 'Saving…', 'panelra-dashboard-builder' ),
-					'saved'           => __( 'Layout saved.', 'panelra-dashboard-builder' ),
-					'saveError'       => __( 'Save failed. Please try again.', 'panelra-dashboard-builder' ),
-					'confirmDel'      => __( 'Delete this block?', 'panelra-dashboard-builder' ),
-					'confirmSecDel'   => __( 'Delete this section and all its blocks?', 'panelra-dashboard-builder' ),
-					'blockSettings'   => __( 'Block settings', 'panelra-dashboard-builder' ),
-					'sectionSettings' => __( 'Section settings', 'panelra-dashboard-builder' ),
-					'visibleToRoles'  => __( 'Visible to roles', 'panelra-dashboard-builder' ),
-					'columns'         => __( 'Columns', 'panelra-dashboard-builder' ),
-					'section'         => __( 'Section', 'panelra-dashboard-builder' ),
-					'column'          => __( 'column', 'panelra-dashboard-builder' ),
-					'columnsPlural'   => __( 'columns', 'panelra-dashboard-builder' ),
-					'moveUp'          => __( 'Move up', 'panelra-dashboard-builder' ),
-					'moveDown'        => __( 'Move down', 'panelra-dashboard-builder' ),
-					'deleteSection'   => __( 'Delete section', 'panelra-dashboard-builder' ),
-					'deleteBlock'     => __( 'Delete block', 'panelra-dashboard-builder' ),
-					'chooseMedia'     => __( 'Choose from Media Library', 'panelra-dashboard-builder' ),
-					'showCounters'    => __( 'Show counters', 'panelra-dashboard-builder' ),
-					'dividerDesc'     => __( 'A horizontal divider line.', 'panelra-dashboard-builder' ),
-					'selectImage'     => __( 'Select image', 'panelra-dashboard-builder' ),
-					'useThisImage'    => __( 'Use this image', 'panelra-dashboard-builder' ),
-					'defaultHeading'  => __( 'Welcome to your dashboard', 'panelra-dashboard-builder' ),
-					'defaultText'     => __( 'Add your text here.', 'panelra-dashboard-builder' ),
-					'defaultButton'   => __( 'Click here', 'panelra-dashboard-builder' ),
-					'confirmTemplateReplace' => __( 'This will replace your current dashboard layout. Continue?', 'panelra-dashboard-builder' ),
-					'templateInstalled' => __( 'Template installed. You can now customize it with the Dashboard Builder.', 'panelra-dashboard-builder' ),
-					'choosePreset'   => __( 'Choose preset/page…', 'panelra-dashboard-builder' ),
-					'actionEditorHelp' => __( 'Preconfigured buttons are ready to use. Edit the label, icon and URL, choose a site page/content, or enter a manual link.', 'panelra-dashboard-builder' ),
-					'addAction'      => __( 'Add action', 'panelra-dashboard-builder' ),
-					'newAction'      => __( 'New action', 'panelra-dashboard-builder' ),
-					'actions'        => __( 'Actions', 'panelra-dashboard-builder' ),
-					'links'          => __( 'Links', 'panelra-dashboard-builder' ),
-					'integrationNoticeLabel'  => __( 'Action needed', 'panelra-dashboard-builder' ),
-					'integrationOneBlock'     => __( 'block hidden', 'panelra-dashboard-builder' ),
-					'integrationManyBlocks'   => __( 'blocks hidden', 'panelra-dashboard-builder' ),
-					'integrationAffectedBlocks' => __( 'Affected blocks', 'panelra-dashboard-builder' ),
-					'integrationWarningTitle' => __( 'Some configured blocks are hidden from the dashboard', 'panelra-dashboard-builder' ),
-					'integrationWarningHelp'  => __( 'They remain saved and will reappear automatically when the required plugin is available.', 'panelra-dashboard-builder' ),
-					'blockHidden'             => __( 'Hidden on dashboard', 'panelra-dashboard-builder' ),
-					'blockHiddenHelp'         => __( 'This block is currently hidden from the dashboard because its integration is unavailable. Your configuration is preserved.', 'panelra-dashboard-builder' ),
-					'folderraMissing'         => __( 'Folderra is not installed.', 'panelra-dashboard-builder' ),
-					'folderraInactive'        => __( 'Folderra is installed but inactive.', 'panelra-dashboard-builder' ),
-					'folderraRestricted'      => __( 'Folderra analytics are not accessible to your account.', 'panelra-dashboard-builder' ),
-					'siteKitMissing'          => __( 'Google Site Kit is not installed.', 'panelra-dashboard-builder' ),
-					'siteKitInactive'         => __( 'Google Site Kit is installed but inactive.', 'panelra-dashboard-builder' ),
-					'siteKitFirstAccessHelp'  => __( 'For non-admin users: share Analytics and Search Console with their role in Site Kit, temporarily make the Site Kit menu visible in Panelra, and ask them to open the Site Kit dashboard once. You can then hide the menu again without disabling data sharing.', 'panelra-dashboard-builder' ),
-					'managePlugins'           => __( 'Manage plugins', 'panelra-dashboard-builder' ),
-					'findPlugin'              => __( 'Find plugin', 'panelra-dashboard-builder' ),
-				),
-			)
-		);
+		// Prepare the builder configuration and content choices only when needed.
+		if ( $load_all_tab_assets || 'dashboard' === $current_tab ) {
+			$pnlrdb_builder_js = PNLRDB_PLUGIN_DIR . 'admin/js/pnlrdb-builder.js';
+			wp_enqueue_script(
+				'pnlrdb-builder',
+				PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-builder.js',
+				array( 'jquery', 'pnlrdb-js' ),
+				file_exists( $pnlrdb_builder_js ) ? (string) filemtime( $pnlrdb_builder_js ) : PNLRDB_VERSION,
+				true
+			);
+			wp_localize_script(
+				'pnlrdb-builder',
+				'pnlrdbBuilder',
+				array(
+					'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+					'nonce'         => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? wp_create_nonce( Pnlrdb_Dashboard_Builder::NONCE_ACTION ) : '',
+					'layout'        => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_layout() : array(),
+					'blockTypes'    => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_block_types() : array(),
+					'folderra'      => class_exists( 'Pnlrdb_Folderra_Integration' ) ? Pnlrdb_Folderra_Integration::get_builder_state() : array( 'status' => 'missing', 'url' => '' ),
+					'siteKit'       => array(
+						'status' => ( defined( 'GOOGLESITEKIT_VERSION' ) || class_exists( 'Google\Site_Kit\Plugin', false ) )
+							? 'ready'
+							: ( file_exists( WP_PLUGIN_DIR . '/google-site-kit/google-site-kit.php' ) ? 'inactive' : 'missing' ),
+						'url'    => admin_url( 'plugins.php' ),
+					),
+					'canActivatePlugins' => current_user_can( 'activate_plugins' ),
+					'canInstallPlugins'  => current_user_can( 'install_plugins' ),
+					'siteKitInstallUrl'  => admin_url( 'plugin-install.php?s=google-site-kit&tab=search&type=term' ),
+					'templates'     => class_exists( 'Pnlrdb_Dashboard_Builder' ) ? Pnlrdb_Dashboard_Builder::get_dashboard_templates() : array(),
+					'actionChoices' => $this->get_builder_action_choices(),
+					'roles'         => array_map( static function( $role ) { return $role['name']; }, get_editable_roles() ),
+					'allRolesLabel' => __( 'All roles', 'panelra-dashboard-builder' ),
+					'i18n'          => array(
+						'saving'          => __( 'Saving…', 'panelra-dashboard-builder' ),
+						'saved'           => __( 'Layout saved.', 'panelra-dashboard-builder' ),
+						'saveError'       => __( 'Save failed. Please try again.', 'panelra-dashboard-builder' ),
+						'confirmDel'      => __( 'Delete this block?', 'panelra-dashboard-builder' ),
+						'confirmSecDel'   => __( 'Delete this section and all its blocks?', 'panelra-dashboard-builder' ),
+						'blockSettings'   => __( 'Block settings', 'panelra-dashboard-builder' ),
+						'sectionSettings' => __( 'Section settings', 'panelra-dashboard-builder' ),
+						'visibleToRoles'  => __( 'Visible to roles', 'panelra-dashboard-builder' ),
+						'columns'         => __( 'Columns', 'panelra-dashboard-builder' ),
+						'section'         => __( 'Section', 'panelra-dashboard-builder' ),
+						'column'          => __( 'column', 'panelra-dashboard-builder' ),
+						'columnsPlural'   => __( 'columns', 'panelra-dashboard-builder' ),
+						'moveUp'          => __( 'Move up', 'panelra-dashboard-builder' ),
+						'moveDown'        => __( 'Move down', 'panelra-dashboard-builder' ),
+						'deleteSection'   => __( 'Delete section', 'panelra-dashboard-builder' ),
+						'deleteBlock'     => __( 'Delete block', 'panelra-dashboard-builder' ),
+						'chooseMedia'     => __( 'Choose from Media Library', 'panelra-dashboard-builder' ),
+						'showCounters'    => __( 'Show counters', 'panelra-dashboard-builder' ),
+						'dividerDesc'     => __( 'A horizontal divider line.', 'panelra-dashboard-builder' ),
+						'selectImage'     => __( 'Select image', 'panelra-dashboard-builder' ),
+						'useThisImage'    => __( 'Use this image', 'panelra-dashboard-builder' ),
+						'defaultHeading'  => __( 'Welcome to your dashboard', 'panelra-dashboard-builder' ),
+						'defaultText'     => __( 'Add your text here.', 'panelra-dashboard-builder' ),
+						'defaultButton'   => __( 'Click here', 'panelra-dashboard-builder' ),
+						'confirmTemplateReplace' => __( 'This will replace your current dashboard layout. Continue?', 'panelra-dashboard-builder' ),
+						'templateInstalled' => __( 'Template installed. You can now customize it with the Dashboard Builder.', 'panelra-dashboard-builder' ),
+						'choosePreset'   => __( 'Choose preset/page…', 'panelra-dashboard-builder' ),
+						'actionEditorHelp' => __( 'Preconfigured buttons are ready to use. Edit the label, icon and URL, choose a site page/content, or enter a manual link.', 'panelra-dashboard-builder' ),
+						'addAction'      => __( 'Add action', 'panelra-dashboard-builder' ),
+						'newAction'      => __( 'New action', 'panelra-dashboard-builder' ),
+						'actions'        => __( 'Actions', 'panelra-dashboard-builder' ),
+						'links'          => __( 'Links', 'panelra-dashboard-builder' ),
+						'integrationNoticeLabel'  => __( 'Action needed', 'panelra-dashboard-builder' ),
+						'integrationOneBlock'     => __( 'block hidden', 'panelra-dashboard-builder' ),
+						'integrationManyBlocks'   => __( 'blocks hidden', 'panelra-dashboard-builder' ),
+						'integrationAffectedBlocks' => __( 'Affected blocks', 'panelra-dashboard-builder' ),
+						'integrationWarningTitle' => __( 'Some configured blocks are hidden from the dashboard', 'panelra-dashboard-builder' ),
+						'integrationWarningHelp'  => __( 'They remain saved and will reappear automatically when the required plugin is available.', 'panelra-dashboard-builder' ),
+						'blockHidden'             => __( 'Hidden on dashboard', 'panelra-dashboard-builder' ),
+						'blockHiddenHelp'         => __( 'This block is currently hidden from the dashboard because its integration is unavailable. Your configuration is preserved.', 'panelra-dashboard-builder' ),
+						'folderraMissing'         => __( 'Folderra is not installed.', 'panelra-dashboard-builder' ),
+						'folderraInactive'        => __( 'Folderra is installed but inactive.', 'panelra-dashboard-builder' ),
+						'folderraRestricted'      => __( 'Folderra analytics are not accessible to your account.', 'panelra-dashboard-builder' ),
+						'siteKitMissing'          => __( 'Google Site Kit is not installed.', 'panelra-dashboard-builder' ),
+						'siteKitInactive'         => __( 'Google Site Kit is installed but inactive.', 'panelra-dashboard-builder' ),
+						'siteKitFirstAccessHelp'  => __( 'For non-admin users: share Analytics and Search Console with their role in Site Kit, temporarily make the Site Kit menu visible in Panelra, and ask them to open the Site Kit dashboard once. You can then hide the menu again without disabling data sharing.', 'panelra-dashboard-builder' ),
+						'managePlugins'           => __( 'Manage plugins', 'panelra-dashboard-builder' ),
+						'findPlugin'              => __( 'Find plugin', 'panelra-dashboard-builder' ),
+					),
+				)
+			);
+		}
 
-		wp_enqueue_script(
-			'pnlrdb-tab-roles',
-			PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-tab-roles.js',
-			array( 'jquery' ),
-			PNLRDB_VERSION,
-			true
-		);
-		wp_localize_script(
-			'pnlrdb-tab-roles',
-			'pnlrdbRoles',
-			array(
-				'nonce' => wp_create_nonce( 'pnlrdbpro_nonce' ),
-				'i18n'  => array(
-					'reset'              => __( 'Reset', 'panelra-dashboard-builder' ),
-					'resetConfirmSuffix' => __( 'to Client Mode defaults? Your manual changes will be overwritten.', 'panelra-dashboard-builder' ),
-					'resetting'          => __( 'Resetting…', 'panelra-dashboard-builder' ),
-					'error'              => __( 'Error. Please try again.', 'panelra-dashboard-builder' ),
-					'resetToPreset'      => __( 'Reset to preset', 'panelra-dashboard-builder' ),
-					'done'               => __( 'Done!', 'panelra-dashboard-builder' ),
-				),
-			)
-		);
+		if ( $load_all_tab_assets || 'roles' === $current_tab ) {
+			wp_enqueue_script(
+				'pnlrdb-tab-roles',
+				PNLRDB_PLUGIN_URL . 'admin/js/pnlrdb-tab-roles.js',
+				array( 'jquery' ),
+				PNLRDB_VERSION,
+				true
+			);
+			wp_localize_script(
+				'pnlrdb-tab-roles',
+				'pnlrdbRoles',
+				array(
+					'nonce' => wp_create_nonce( 'pnlrdbpro_nonce' ),
+					'i18n'  => array(
+						'reset'              => __( 'Reset', 'panelra-dashboard-builder' ),
+						'resetConfirmSuffix' => __( 'to Client Mode defaults? Your manual changes will be overwritten.', 'panelra-dashboard-builder' ),
+						'resetting'          => __( 'Resetting…', 'panelra-dashboard-builder' ),
+						'error'              => __( 'Error. Please try again.', 'panelra-dashboard-builder' ),
+						'resetToPreset'      => __( 'Reset to preset', 'panelra-dashboard-builder' ),
+						'done'               => __( 'Done!', 'panelra-dashboard-builder' ),
+					),
+				)
+			);
+		}
 	}
 
 
